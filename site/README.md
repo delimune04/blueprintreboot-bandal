@@ -16,3 +16,10 @@
 
 - 계정 로그인(예전 ChatGPT 로그인)과 클라우드 저장(D1/R2)은 연결돼 있지 않다. LabVium·Finance·모아흐름은 브라우저 저장으로 동작하고, 로그인 버튼은 안내 페이지로 간다.
 - 운관대AI는 `../ungwandae/`의 새 버전(Claude Haiku 5.5)으로 교체. 예전 답변 검토 페이지와 아이디어 제안 기능은 옮기지 않았다.
+
+## 도메인 연결 기록 (2026-12-14)
+
+- Cloudflare 영역 `bandal.app`에 Worker 사용자 지정 도메인 `bandal.app`, `www.bandal.app` 연결(`www`는 Worker가 루트로 308 이동).
+- 네임서버: `jen.ns.cloudflare.com`, `rick.ns.cloudflare.com` (등록업체 Dynadot에서 지정).
+- 연결 전에 지운 예전 호스팅(OpenAI Sites) A 기록: `162.159.143.30`, `172.66.3.26`. 되돌리려면 이 두 값을 DNS only A 기록으로 다시 만들면 된다.
+- 메일용 MX·SPF·DMARC 기록은 그대로 유지.
