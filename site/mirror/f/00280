@@ -1,0 +1,1 @@
+import{Et as e}from"./index-qsAqKL-g.js";function t(e,t=`ko`){let n=new Date(e);return Number.isNaN(n.getTime())?`—`:new Intl.DateTimeFormat(t===`ko`?`ko-KR`:`en-US`,{dateStyle:`medium`}).format(n)}function n(t,n=``,r=`ko`){let i=t.filter(Boolean);return i.length===0?n||e(`Authors unknown`,r):i.length===1?i[0]:r===`ko`?`${i[0]} 외`:`${i[0]} et al.`}export{t as n,n as t};

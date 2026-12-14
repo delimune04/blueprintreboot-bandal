@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f7f7fb">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>운관대AI · 답변 검토</title>
+<style>
+:root {
+  color-scheme: light;
+  font: 16px/1.6 Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --canvas: #f7f7fb;
+  --panel: #fff;
+  --ink: #17151f;
+  --muted: #595869;
+  --line: #ececf3;
+  --line-strong: #dcdbe7;
+  --accent: #6d28d9;
+  --accent-dark: #5520aa;
+  --lavender: #f6f3ff;
+  --error: #A62538;
+  background: var(--canvas);
+  color: var(--ink);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+a, button, select, textarea { font: inherit; }
+a:focus-visible, button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.page-head { border-bottom: 1px solid var(--line); background: var(--panel); }
+.head-inner, main { width: min(100% - 36px, 780px); margin-inline: auto; }
+.head-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; padding: 12px 0; }
+.brand { font-weight: 800; letter-spacing: -.035em; }
+.back { color: var(--accent); padding: 7px 0; text-underline-offset: 3px; }
+main { padding: 31px 0 max(45px, env(safe-area-inset-bottom)); }
+h1 { font-size: clamp(28px, 6vw, 41px); line-height: 1.2; letter-spacing: -.065em; }
+.intro, .entry-meta, .caption { color: var(--muted); }
+.intro { margin-top: 9px; word-break: keep-all; }
+.stack { display: grid; gap: 12px; margin-top: 22px; }
+.panel { min-width: 0; padding: clamp(15px, 4vw, 24px); border: 1px solid var(--line); border-radius: 15px; background: var(--panel); }
+.panel h2 { font-size: 19px; letter-spacing: -.03em; }
+.entry-head, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.entry-head { justify-content: space-between; margin-bottom: 12px; }
+.entry-meta { margin-top: 2px; font-size: 13px; }
+.state-label { padding: 3px 8px; border-radius: 6px; background: var(--lavender); color: var(--accent-dark); font-size: 12px; font-weight: 720; }
+.state-label[data-approved="true"] { background: #EAF4ED; color: #246448; }
+.exchange { margin: 0; display: grid; gap: 10px; }
+.exchange div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--canvas); }
+dt, .field-name { font-size: 13px; font-weight: 760; color: var(--ink); }
+dd { margin: 4px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+form { display: grid; gap: 10px; margin-top: 16px; }
+label { display: grid; gap: 4px; }
+textarea, select { width: 100%; padding: 8px; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); background: var(--panel); }
+textarea { min-height: 76px; resize: vertical; }
+.caption { font-size: 13px; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); background: var(--panel); font-size: 14px; font-weight: 720; text-decoration: none; cursor: pointer; }
+.button:hover { background: var(--lavender); }
+.button:disabled { opacity: .54; cursor: wait; }
+.primary { border-color: var(--accent); color: var(--panel); background: var(--accent); }
+.primary:hover { background: var(--accent-dark); }
+.danger { color: var(--error); }
+.notice { min-height: 1.5em; margin-top: 11px; color: var(--muted); font-size: 14px; }
+.notice[data-error="true"] { color: var(--error); }
+.more { margin-top: 12px; }
+.review-switch { margin-top: 18px; }
+.review-switch button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-dark); background: var(--lavender); }
+.unread-count { margin-left: 6px; font-size: 12px; }
+.suggestion-detail { margin: 11px 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.suggestion-notice:not(:empty) { margin-top: 8px; }
+.confirmation { display: grid; gap: 7px; padding: 10px; border: 1px solid #EDD2D7; border-radius: 8px; background: #FFF7F8; }
+.panel > .confirmation { margin-top: 8px; }
+.confirmation p { color: var(--error); font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="page-head"><div class="head-inner"><span class="brand">운관대AI · BANDAL PLAY</span><a class="back" href="/ungwandae/">대화로 돌아가기</a></div></header>
+<main>
+  <h1>답변 검토</h1>
+  <p class="intro">동의한 대화와 이용자가 직접 보낸 개선 제안을 확인합니다. 접수한 지 30일이 지나면 목록에서 만료됩니다.</p>
+  <div class="actions review-switch" id="review-switch" role="group" aria-label="검토 목록 선택" hidden>
+    <button class="button" id="show-answers" type="button" aria-controls="answers-panel" aria-pressed="true">답변 검토</button>
+    <button class="button" id="show-suggestions" type="button" aria-controls="suggestions-panel" aria-pressed="false">개선 제안<span class="unread-count" id="unread-count" hidden></span></button>
+  </div>
+  <section id="answers-panel" aria-label="답변 검토 목록">
+    <p class="notice" id="notice" role="status">검토 목록을 불러오는 중이에요.</p>
+    <div class="actions">
+      <a class="button primary" id="signin" href="/signin-with-chatgpt?return_to=%2Fungwandae%2Freview%2F" target="_top" hidden>ChatGPT로 로그인</a>
+      <button class="button" id="retry" type="button" hidden>다시 불러오기</button>
+    </div>
+    <div class="stack" id="entries"></div>
+    <button class="button more" id="more" type="button" hidden>더 보기</button>
+  </section>
+  <section id="suggestions-panel" aria-label="개선 제안 목록" hidden>
+    <p class="notice" id="suggestion-notice" role="status">제안 목록을 불러오는 중이에요.</p>
+    <button class="button" id="suggestion-retry" type="button" hidden>다시 불러오기</button>
+    <div class="stack" id="suggestions"></div>
+    <button class="button more" id="suggestion-more" type="button" hidden>더 보기</button>
+  </section>
+</main>
+<script>
+(() => {
+  "use strict";
+
+  const endpoint = "/ungwandae/api/review";
+  const suggestionEndpoint = "/ungwandae/api/review-suggestions";
+  const entries = document.querySelector("#entries");
+  const notice = document.querySelector("#notice");
+  const signin = document.querySelector("#signin");
+  const retry = document.querySelector("#retry");
+  const more = document.querySelector("#more");
+  const reviewSwitch = document.querySelector("#review-switch");
+  const showAnswers = document.querySelector("#show-answers");
+  const showSuggestions = document.querySelector("#show-suggestions");
+  const answersPanel = document.querySelector("#answers-panel");
+  const suggestionsPanel = document.querySelector("#suggestions-panel");
+  const suggestionNotice = document.querySelector("#suggestion-notice");
+  const suggestions = document.querySelector("#suggestions");
+  const suggestionRetry = document.querySelector("#suggestion-retry");
+  const suggestionMore = document.querySelector("#suggestion-more");
+  const unreadBadge = document.querySelector("#unread-count");
+  const people = {
+    desk: "데스크", numbers: "숫자박사", tech: "코드램프", weekend: "주말표", sports: "스코어", quiz: "퀴즈등",
+  };
+  const categories = { character: "캐릭터", feature: "기능", other: "기타" };
+  const timeFormat = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" });
+  let loading = false;
+  let nextCursor = "";
+  let entrySerial = 0;
+  let accessVersion = 0;
+  let suggestionsLoading = false;
+  let suggestionCursor = "";
+  let unreadCount = 0;
+  let suggestionRevision = 0;
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function button(label, kind = "", type = "button") {
+    const control = element("button", "button" + (kind ? " " + kind : ""), label);
+    control.type = type;
+    return control;
+  }
+
+  function showNotice(message, error = false) {
+    notice.textContent = message;
+    notice.dataset.error = String(error);
+  }
+
+  function setUnreadCount(count) {
+    unreadCount = Number.isSafeInteger(count) && count > 0 ? count : 0;
+    unreadBadge.textContent = unreadCount ? " 읽지 않음 " + unreadCount : "";
+    unreadBadge.hidden = unreadCount === 0;
+  }
+
+  function selectPanel(showQueue) {
+    answersPanel.hidden = !showQueue;
+    suggestionsPanel.hidden = showQueue;
+    showAnswers.setAttribute("aria-pressed", String(showQueue));
+    showSuggestions.setAttribute("aria-pressed", String(!showQueue));
+  }
+
+  function showAccess(status) {
+    accessVersion += 1;
+    entries.replaceChildren();
+    suggestions.replaceChildren();
+    reviewSwitch.hidden = true;
+    selectPanel(true);
+    retry.hidden = true;
+    more.hidden = true;
+    suggestionMore.hidden = true;
+    suggestionRetry.hidden = true;
+    nextCursor = "";
+    suggestionCursor = "";
+    setUnreadCount(0);
+    signin.hidden = status !== 401;
+    showNotice(status === 401 ? "검토하려면 소유자 계정으로 로그인해 주세요." : "이 목록은 지정된 소유자만 볼 수 있어요.", true);
+  }
+
+  async function update(body, path = endpoint) {
+    const version = accessVersion;
+    const response = await fetch(path, {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (version !== accessVersion) return false;
+    if (response.status === 401 || response.status === 403) {
+      showAccess(response.status);
+      return false;
+    }
+    if (response.status === 400) throw new Error("400");
+    if (!response.ok || !(await response.json()).ok) throw new Error("update");
+    return version === accessVersion;
+  }
+
+  function dateLabel(value) {
+    const date = new Date(value ?? NaN);
+    return Number.isNaN(date.getTime()) ? "" : timeFormat.format(date) + " KST";
+  }
+
+  function exchangeField(label, content) {
+    const field = element("div");
+    field.append(element("dt", "", label), element("dd", "", content));
+    return field;
+  }
+
+  function entry(item) {
+    const card = element("section", "panel");
+    const header = element("div", "entry-head");
+    const identity = element("div");
+    const heading = element("h2", "", Object.hasOwn(people, item.persona) ? people[item.persona] : "운관대AI");
+    heading.id = "review-entry-" + ++entrySerial;
+    heading.tabIndex = -1;
+    card.setAttribute("aria-labelledby", heading.id);
+    const timestamp = element("p", "entry-meta", dateLabel(item.createdAt));
+    identity.append(heading, timestamp);
+    const badge = element("span", "state-label");
+    function setApproved(scope) {
+      badge.dataset.approved = String(Boolean(scope));
+      badge.textContent = scope === "persona" ? "캐릭터 가이드 승인" : scope === "exact" ? "이 질문 기준 승인" : "검토 대기";
+    }
+    setApproved(item.feedback ? item.scope : "");
+    header.append(identity, badge);
+
+    const exchange = element("dl", "exchange");
+    exchange.append(exchangeField("질문", item.question), exchangeField("기존 답변", item.reply));
+    const form = element("form");
+    const feedbackField = element("label");
+    const feedback = element("textarea");
+    feedback.required = true;
+    feedback.maxLength = 400;
+    feedback.value = item.feedback ?? "";
+    feedback.placeholder = "다음 답변에 반영할 수정 내용이나 답변 예시";
+    feedbackField.append(element("span", "field-name", "개선 내용"), feedback);
+
+    const scopeField = element("label");
+    const scope = element("select");
+    const exact = element("option", "", "같은 질문에만 적용");
+    exact.value = "exact";
+    const persona = element("option", "", "이 캐릭터의 다른 답변에도 가이드로 적용");
+    persona.value = "persona";
+    scope.append(exact, persona);
+    scope.value = item.scope === "persona" ? "persona" : "exact";
+    scopeField.append(element("span", "field-name", "적용 범위"), scope);
+
+    const actions = element("div", "actions");
+    const approve = button("피드백 승인", "primary", "submit");
+    const remove = button("기록 삭제", "danger");
+    actions.append(approve, remove);
+
+    const confirmation = element("div", "confirmation");
+    confirmation.hidden = true;
+    const confirmActions = element("div", "actions");
+    const confirmRemove = button("삭제 확정", "danger");
+    const cancelRemove = button("취소");
+    confirmActions.append(confirmRemove, cancelRemove);
+    confirmation.append(element("p", "", "질문, 답변과 피드백 기록을 삭제할까요?"), confirmActions);
+    form.append(feedbackField, scopeField, actions, confirmation);
+    card.append(header, exchange, form);
+
+    function busy(value) {
+      for (const control of [feedback, scope, approve, remove, confirmRemove, cancelRemove]) control.disabled = value;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const value = feedback.value.trim();
+      if (!value) {
+        showNotice("개선 내용을 입력해 주세요.", true);
+        feedback.focus();
+        return;
+      }
+      const range = scope.value;
+      busy(true);
+      try {
+        if (await update({ id: item.id, action: "approve", feedback: value, scope: range })) {
+          setApproved(range);
+          showNotice("개선 내용을 승인했어요.");
+        }
+      } catch (error) {
+        showNotice(error.message === "400" ? "개선 내용과 적용 범위를 확인해 주세요. 개인정보는 제외해 주세요." : "승인하지 못했어요. 잠시 뒤 다시 시도해 주세요.", true);
+      } finally {
+        busy(false);
+        if (card.isConnected) approve.focus();
+      }
+    });
+    remove.addEventListener("click", () => {
+      confirmation.hidden = false;
+      confirmRemove.focus();
+    });
+    cancelRemove.addEventListener("click", () => {
+      confirmation.hidden = true;
+      remove.focus();
+    });
+    confirmRemove.addEventListener("click", async () => {
+      busy(true);
+      try {
+        if (await update({ id: item.id, action: "delete" })) {
+          const nextHeading = (card.nextElementSibling ?? card.previousElementSibling)?.querySelector("h2");
+          card.remove();
+          showNotice(entries.childElementCount ? "기록을 삭제했어요." : "기록을 삭제했어요. 검토할 항목이 없어요.");
+          nextHeading?.focus();
+        }
+      } catch {
+        showNotice("기록을 삭제하지 못했어요. 잠시 뒤 다시 시도해 주세요.", true);
+      } finally {
+        busy(false);
+        if (card.isConnected) confirmRemove.focus();
+      }
+    });
+    return card;
+  }
+
+  function setSuggestionNotice(message, error = false) {
+    suggestionNotice.textContent = message;
+    suggestionNotice.dataset.error = String(error);
+  }
+
+  function suggestionEntry(item) {
+    const card = element("article", "panel");
+    const header = element("div", "entry-head");
+    const identity = element("div");
+    const heading = element("h2", "", item.title);
+    heading.id = "suggestion-entry-" + ++entrySerial;
+    heading.tabIndex = -1;
+    card.setAttribute("aria-labelledby", heading.id);
+    const category = Object.hasOwn(categories, item.category) ? categories[item.category] : "개선 제안";
+    const metadata = [category, dateLabel(item.createdAt)].filter(Boolean).join(" · ");
+    identity.append(heading, element("p", "entry-meta", metadata));
+    const badge = element("span", "state-label");
+    header.append(identity, badge);
+
+    const actions = element("div", "actions");
+    const mark = button("읽음으로 표시", "primary");
+    const remove = button("제안 삭제", "danger");
+    actions.append(mark, remove);
+    const confirmation = element("div", "confirmation");
+    confirmation.hidden = true;
+    const confirmActions = element("div", "actions");
+    const confirmRemove = button("삭제 확정", "danger");
+    const cancelRemove = button("취소");
+    confirmActions.append(confirmRemove, cancelRemove);
+    confirmation.append(element("p", "", "이 개선 제안을 삭제할까요?"), confirmActions);
+    const rowNotice = element("p", "notice suggestion-notice");
+    rowNotice.setAttribute("role", "status");
+    rowNotice.hidden = true;
+    card.append(header, element("p", "suggestion-detail", item.detail), actions, confirmation, rowNotice);
+
+    let read = Boolean(item.readAt);
+    let busy = false;
+    function renderRead() {
+      badge.dataset.approved = String(read);
+      badge.textContent = read ? "읽음" : "새 제안";
+      mark.hidden = read;
+    }
+    renderRead();
+
+    async function mutate(action) {
+      if (busy) return false;
+      busy = true;
+      rowNotice.hidden = true;
+      const controls = [mark, remove, confirmRemove, cancelRemove];
+      for (const control of controls) control.disabled = true;
+      try {
+        if (!await update({ id: item.id, action }, suggestionEndpoint)) return false;
+        suggestionRevision += 1;
+        if (!read) setUnreadCount(unreadCount - 1);
+        return true;
+      } catch {
+        rowNotice.textContent = "변경 내용을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+        rowNotice.dataset.error = "true";
+        rowNotice.hidden = false;
+        return false;
+      } finally {
+        busy = false;
+        for (const control of controls) control.disabled = false;
+      }
+    }
+
+    mark.addEventListener("click", async () => {
+      if (read || !await mutate("mark-read")) return;
+      read = true;
+      renderRead();
+      heading.focus();
+      setSuggestionNotice("제안을 읽음으로 표시했어요.");
+    });
+    remove.addEventListener("click", () => {
+      confirmation.hidden = false;
+      confirmRemove.focus();
+    });
+    cancelRemove.addEventListener("click", () => {
+      confirmation.hidden = true;
+      remove.focus();
+    });
+    confirmRemove.addEventListener("click", async () => {
+      if (!await mutate("delete")) return;
+      const nextHeading = (card.nextElementSibling ?? card.previousElementSibling)?.querySelector("h2");
+      card.remove();
+      setSuggestionNotice(suggestions.childElementCount ? "제안을 삭제했어요." : "제안을 삭제했어요. 이 페이지에 남은 제안이 없어요.");
+      (nextHeading ?? showSuggestions).focus();
+    });
+    return card;
+  }
+
+  async function loadSuggestions(cursor = "") {
+    if (suggestionsLoading || reviewSwitch.hidden) return;
+    suggestionsLoading = true;
+    const version = accessVersion;
+    const revision = suggestionRevision;
+    suggestionMore.disabled = true;
+    suggestionRetry.hidden = true;
+    setSuggestionNotice("제안 목록을 불러오는 중이에요.");
+    try {
+      const url = cursor ? suggestionEndpoint + "?" + new URLSearchParams({ cursor }) : suggestionEndpoint;
+      const response = await fetch(url, { credentials: "same-origin", cache: "no-store" });
+      if (version !== accessVersion) return;
+      if (response.status === 401 || response.status === 403) {
+        showAccess(response.status);
+        return;
+      }
+      if (!response.ok) throw new Error("load");
+      const { items, nextCursor: continuation, unreadCount: count } = await response.json();
+      if (version !== accessVersion) return;
+      if (!Array.isArray(items)) throw new Error("load");
+      const cards = items.map(suggestionEntry);
+      if (cursor) suggestions.append(...cards);
+      else suggestions.replaceChildren(...cards);
+      suggestionCursor = typeof continuation === "string" && continuation !== cursor ? continuation : "";
+      suggestionMore.hidden = !suggestionCursor;
+      if (revision === suggestionRevision) setUnreadCount(count);
+      setSuggestionNotice(suggestions.childElementCount ? "개선 제안 " + suggestions.childElementCount + "건" : "아직 받은 개선 제안이 없어요.");
+      if (cursor && !suggestionsPanel.hidden) cards[0]?.querySelector("h2").focus();
+    } catch {
+      if (version !== accessVersion) return;
+      if (!cursor) suggestionRetry.hidden = false;
+      setSuggestionNotice("제안 목록을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.", true);
+    } finally {
+      suggestionsLoading = false;
+      suggestionMore.disabled = false;
+    }
+  }
+
+  async function load(cursor = "") {
+    if (loading) return;
+    loading = true;
+    const version = accessVersion;
+    signin.hidden = true;
+    retry.hidden = true;
+    more.disabled = true;
+    showNotice("검토 목록을 불러오는 중이에요.");
+    try {
+      const url = cursor ? endpoint + "?" + new URLSearchParams({ cursor }) : endpoint;
+      const response = await fetch(url, { credentials: "same-origin", cache: "no-store" });
+      if (version !== accessVersion) return;
+      if (response.status === 401 || response.status === 403) {
+        showAccess(response.status);
+        return;
+      }
+      if (!response.ok) throw new Error("load");
+      const { items, nextCursor: continuation } = await response.json();
+      if (version !== accessVersion) return;
+      if (!Array.isArray(items)) throw new Error("load");
+      const cards = items.map(entry);
+      if (cursor) entries.append(...cards);
+      else entries.replaceChildren(...cards);
+      nextCursor = typeof continuation === "string" && continuation !== cursor ? continuation : "";
+      more.hidden = !nextCursor;
+      showNotice(entries.childElementCount ? "검토 항목 " + entries.childElementCount + "건" : "아직 검토할 항목이 없어요.");
+      if (cursor) cards[0]?.querySelector("h2").focus();
+      if (reviewSwitch.hidden) {
+        reviewSwitch.hidden = false;
+        void loadSuggestions();
+      }
+    } catch {
+      if (version !== accessVersion) return;
+      if (!cursor) {
+        entries.replaceChildren();
+        retry.hidden = false;
+      }
+      showNotice("검토 목록을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.", true);
+    } finally {
+      loading = false;
+      more.disabled = false;
+    }
+  }
+
+  retry.addEventListener("click", () => load());
+  more.addEventListener("click", () => load(nextCursor));
+  showAnswers.addEventListener("click", () => selectPanel(true));
+  showSuggestions.addEventListener("click", () => selectPanel(false));
+  suggestionRetry.addEventListener("click", () => loadSuggestions());
+  suggestionMore.addEventListener("click", () => loadSuggestions(suggestionCursor));
+  load();
+})();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69c8a62084dd809',t:'MTc5NzI0NDMwMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69c8a62084dd809',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

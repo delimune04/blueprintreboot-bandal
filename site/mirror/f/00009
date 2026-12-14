@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F7FB">
+<title>운관대AI · Bandal Play</title>
+<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+:root {
+  color-scheme: light;
+  --canvas: #F7F7FB;
+  --panel: #FFFFFF;
+  --sidebar: #FCFCFF;
+  --ink: #17151F;
+  --muted: #595869;
+  --line: #DCDBE7;
+  --line-faint: #ECECF3;
+  --line-strong: #DCDBE7;
+  --stage: #F6F3FF;
+  --stage-line: #EDE9FE;
+  --blue: #6D28D9;
+  --blue-dark: #5B21B6;
+  --action-wash: linear-gradient(135deg, #7C3AED, #6D28D9, #4F46E5);
+  --success: #2E7D32;
+  --error: #B3261E;
+  --radius: 9px;
+  --sans: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  font: 16px var(--sans);
+  color: var(--ink);
+  background: var(--canvas);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, p, ul { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button, textarea, input, select { color: inherit; font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .48; }
+button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.visually-hidden, .svg-bank { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.app { display: grid; grid-template-columns: minmax(350px, 37%) minmax(0, 1fr); height: 100dvh; }
+.waiting-room {
+  display: flex; flex-direction: column; gap: 21px; min-width: 0; overflow: auto;
+  padding: max(21px, env(safe-area-inset-top)) 19px 19px max(19px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at 15% 8%, #F6F3FF 0%, transparent 55%), var(--sidebar); color: var(--ink); border-right: 1px solid var(--line);
+}
+.lounge-inner { width: min(100%, 510px); display: flex; flex-direction: column; flex: 1; gap: inherit; margin-inline: auto; }
+.brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.brand-actions { display: flex; align-items: center; gap: 2px; }
+.brand { display: flex; align-items: center; gap: 9px; }
+.brand-mark { display: grid; place-items: center; flex: none; width: 39px; height: 39px; border: 1px solid var(--stage-line); border-radius: var(--radius); background: var(--stage); color: var(--blue-dark); }
+.brand-mark svg { width: 25px; height: 25px; }
+.brand strong, .brand small { display: block; white-space: nowrap; }
+.brand strong { font-size: 19px; font-weight: 820; letter-spacing: -.045em; line-height: 1.18; }
+.brand small { color: var(--muted); font: 700 9px/1.2 var(--mono); letter-spacing: .12em; margin-top: 3px; }
+.back { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted); font-size: 12px; font-weight: 720; white-space: nowrap; }
+.back svg { width: 15px; height: 15px; }
+.back:not(:disabled):hover { background: var(--panel); color: var(--ink); }
+.lounge-heading { margin-top: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line-strong); }
+.eyebrow { color: var(--muted); font: 750 10px/1.4 var(--mono); letter-spacing: .12em; }
+.lounge-heading h2 { font-size: clamp(24px, 2.7vw, 34px); line-height: 1.25; letter-spacing: -.035em; font-weight: 800; margin-top: 4px; }
+.lounge-heading p:last-child { color: var(--muted); font-size: 13px; line-height: 1.6; margin-top: 5px; word-break: keep-all; }
+.lounge { position: relative; isolation: isolate; border: 1px solid var(--line); border-radius: 14px; background: var(--stage); padding: 9px 7px 7px; overflow: hidden; }
+.lounge::before { content: ""; position: absolute; z-index: -1; inset: 0; background: repeating-linear-gradient(90deg, #DDD4F573 0 1px, transparent 1px 25px), repeating-linear-gradient(0deg, #DDD4F573 0 1px, transparent 1px 25px), radial-gradient(ellipse at 50% 15%, #FFFFFFE3, transparent 75%); }
+.lounge-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 4px; }
+.lounge-top > span { color: var(--muted); font: 740 9px/1.4 var(--mono); letter-spacing: .09em; }
+.count { display: inline-flex; align-items: center; gap: 4px; color: var(--blue-dark); font-size: 10px; font-weight: 730; white-space: nowrap; }
+.count::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.roster { padding: 5px 0 0; list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 83px; gap: 2px; }
+.member { --dx: 13px; --dy: 8px; --period: 8.8s; --offset: -.2s; position: relative; min-width: 0; text-align: center; }
+.member:nth-child(2) { --period: 10.7s; --offset: -6.2s; }
+.member:nth-child(3) { --period: 9.4s; --offset: -3.2s; }
+.member:nth-child(4) { --period: 11.1s; --offset: -2.4s; }
+.member:nth-child(5) { --period: 8.7s; --offset: -6s; }
+.member:nth-child(6) { --period: 10.3s; --offset: -7.1s; }
+.roamer { position: absolute; left: 50%; top: 50%; width: min(100%, 58px); transform: translate(-50%, -50%); animation: lounge-roam var(--period) var(--offset) ease-in-out infinite alternate; }
+.member:nth-child(even) .roamer, .member:nth-child(even) .roam-foot { animation-direction: alternate-reverse; }
+.member[data-active="true"] .roamer { opacity: 0; animation-play-state: paused; }
+.member[data-active="true"] .roam-foot, html[data-room-paused="true"] .roamer, html[data-room-paused="true"] .roam-foot { animation-play-state: paused; }
+.member[data-banter="true"] { z-index: 1; }
+@keyframes lounge-roam {
+  0%, 9% { transform: translate(calc(-50% - var(--dx)), calc(-50% + var(--dy))); }
+  32%, 39% { transform: translate(calc(-50% + var(--dx)), -50%); }
+  62%, 68% { transform: translate(-50%, calc(-50% - var(--dy))); }
+  100% { transform: translate(calc(-50% - var(--dx)), calc(-50% - var(--dy) * .35)); }
+}
+.figure { position: relative; width: min(100%, 38px); margin-inline: auto; aspect-ratio: 72 / 79; }
+.figure::before { content: ""; position: absolute; width: 62%; height: 8%; bottom: 1%; left: 19%; border-radius: 50%; background: #597DA838; }
+.figure svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.roam-foot { --swing: 13deg; transform-origin: 36px 48px; animation: lounge-step var(--period) var(--offset) ease-in-out infinite alternate; }
+.roam-foot + .roam-foot { --swing: -13deg; }
+@keyframes lounge-step {
+  0%, 9%, 32%, 39%, 62%, 68%, 100% { transform: rotate(0); }
+  13%, 22%, 43%, 52%, 73%, 84%, 95% { transform: rotate(var(--swing)); }
+  17%, 27%, 47%, 57%, 78%, 89% { transform: rotate(calc(-1 * var(--swing))); }
+}
+.idle-bubble { position: absolute; z-index: 1; top: -8px; left: 42%; width: max-content; max-width: 118px; padding: 5px 7px; border-radius: var(--radius); border: 1px solid var(--stage-line); background: var(--panel); color: var(--blue-dark); box-shadow: 0 3px 9px #171A1B15; font-size: 11px; font-weight: 780; line-height: 1.2; }
+.member:nth-child(n+4) .idle-bubble { left: auto; right: 39%; }
+.idle-bubble::after { content: ""; position: absolute; left: 3px; top: calc(100% - 1px); border-top: 4px solid var(--panel); border-right: 5px solid transparent; }
+.member:nth-child(n+4) .idle-bubble::after { left: auto; right: 3px; }
+.member strong { display: block; color: var(--ink); font-size: 13px; font-weight: 790; line-height: 1.2; white-space: nowrap; letter-spacing: -.04em; }
+.member .rank { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.15; }
+.specialties { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 13px; }
+.specialties li { padding: 7px 0 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.45; word-break: keep-all; }
+.specialties strong { display: block; color: var(--ink); font-size: 12px; margin-bottom: 2px; }
+.room-note { margin-top: auto; color: var(--muted); font-size: 11px; line-height: 1.55; word-break: keep-all; }
+.room { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.room-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 64px; padding: max(7px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 7px 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.speaker { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.speaker-mark { width: 50px; height: 50px; flex: none; display: grid; place-items: center; border: 1px solid var(--stage-line); background: var(--stage); border-radius: var(--radius); overflow: hidden; }
+.speaker-mark svg { width: 32px; height: 32px; }
+.speaker-mark .speaker-figure { width: 51px; height: 56px; margin-top: 5px; }
+.speaker strong { display: block; font-size: 14px; font-weight: 820; line-height: 1.23; letter-spacing: -.025em; }
+.speaker p { color: var(--muted); font-size: 11px; line-height: 1.3; margin-top: 3px; }
+.walker { position: fixed; inset: 0 auto auto 0; z-index: 5; width: 65px; height: 72px; pointer-events: none; }
+.walker svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 3px #0B1F3A35); }
+.walk-leg { transform-origin: 36px 48px; animation: walk-step 315ms ease-in-out infinite alternate; }
+.walk-leg + .walk-leg { animation-direction: alternate-reverse; }
+@keyframes walk-step { from { transform: rotate(-21deg); } to { transform: rotate(21deg); } }
+.room-badges { display: grid; justify-items: end; flex: none; gap: 3px; }
+.presence { color: var(--muted); font-size: 10px; font-weight: 730; line-height: 1.2; white-space: nowrap; }
+.suggestion-open { display: inline-flex; align-items: center; gap: 5px; min-height: 35px; padding: 5px 8px; border: 1px solid #D9CCFA; border-radius: var(--radius); background: var(--panel); color: var(--blue-dark); font-size: 12px; font-weight: 740; white-space: nowrap; }
+.suggestion-open svg { flex: none; width: 14px; height: 14px; }
+.suggestion-open:hover { border-color: var(--blue); background: var(--stage); }
+.suggestion-short { display: none; }
+.room-scroll { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding-inline: 18px; }
+.content { width: min(100%, 720px); min-height: 100%; margin-inline: auto; padding: 21px 0 15px; }
+.content[data-empty="true"] { display: flex; flex-direction: column; justify-content: center; }
+.welcome { padding: 0 0 13px; margin-bottom: 11px; border-bottom: 1px solid var(--line-strong); }
+.welcome .eyebrow { color: var(--blue-dark); }
+.welcome h1 { font-size: clamp(27px, 3.8vw, 44px); font-weight: 800; line-height: 1.23; letter-spacing: -.045em; word-break: keep-all; margin: 6px 0 8px; }
+.welcome p:last-child { max-width: 460px; color: var(--muted); font-size: 15px; line-height: 1.65; word-break: keep-all; }
+.log { display: flex; flex-direction: column; gap: 16px; }
+.message { width: 100%; align-self: flex-start; }
+.message.user { width: fit-content; max-width: 86%; align-self: flex-end; }
+.message-label { display: block; margin: 0 0 4px; color: var(--muted); font-size: 11px; font-weight: 760; }
+.message.user .message-label { text-align: right; margin-right: 2px; }
+.message.assistant .message-label { color: var(--blue-dark); }
+.bubble { font-size: 16px; line-height: 1.66; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message.user .bubble { padding: 8px 11px; border: 1px solid var(--stage-line); border-radius: var(--radius); background: var(--stage); }
+.reply-dots { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 11px; border: 1px solid var(--stage-line); border-radius: var(--radius); background: var(--stage); }
+.reply-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); animation: reply-dot 1050ms ease-in-out infinite; }
+.reply-dots i:nth-child(2) { animation-delay: 130ms; }
+.reply-dots i:nth-child(3) { animation-delay: 260ms; }
+@keyframes reply-dot { 0%, 60%, 100% { opacity: .42; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+.reply-typing::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; background: var(--blue); vertical-align: -.12em; animation: reply-cursor 900ms steps(2, start) infinite; }
+@keyframes reply-cursor { to { opacity: 0; } }
+.source-marker { margin-left: 2px; color: var(--blue-dark); font-size: .72em; font-weight: 770; line-height: 0; vertical-align: super; text-decoration: underline; }
+.sources { display: grid; gap: 4px; margin-top: 10px; }
+.sources strong { color: var(--muted); font-size: 11px; }
+.sources ul { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; padding: 0; }
+.sources a { display: inline-flex; align-items: baseline; gap: 4px; min-height: 35px; padding: 6px 7px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--blue-dark); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+.sources a:hover, .source-marker:hover { color: var(--ink); text-decoration: underline; }
+.sources a small { flex: none; color: var(--muted); font-size: 9px; }
+.search-note { margin-top: 7px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.copy-reply { min-height: 33px; padding: 3px 7px; margin-top: 7px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--blue-dark); font-size: 11px; font-weight: 700; }
+.copy-reply:hover { border-color: #97B7E2; background: var(--panel); }
+.compose { width: min(100% - 36px, 720px); margin-inline: auto; padding: 5px 0 max(13px, env(safe-area-inset-bottom)); background: var(--canvas); }
+.compose-row { display: flex; align-items: flex-end; gap: 7px; min-height: 73px; padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.compose-row:focus-within { border-color: var(--blue-dark); }
+textarea { display: block; flex: 1; align-self: stretch; min-width: 0; min-height: 47px; max-height: 120px; width: 100%; padding: 4px 4px 3px; border: 0; border-radius: 4px; resize: vertical; background: transparent; font-size: 16px; line-height: 1.5; }
+textarea:focus-visible { outline-offset: 1px; }
+textarea::placeholder { color: var(--muted); }
+.send { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: var(--radius); color: var(--panel); background: var(--action-wash); }
+.send svg { width: 21px; height: 21px; }
+.send:not(:disabled):hover { background: var(--blue-dark); }
+.hint { margin: 6px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.review-option { display: flex; align-items: baseline; gap: 7px; margin: 6px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.4; cursor: pointer; }
+.review-option input { align-self: flex-start; flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--blue); }
+.review-option input:focus-visible { outline: 2px solid #477AD9; outline-offset: 2px; }
+.review-option strong { color: var(--ink); }
+.operator-link { text-decoration: underline; text-underline-offset: 2px; }
+.mobile-note { display: none; }
+.error { display: flex; justify-content: space-between; align-items: center; gap: 7px; margin: 0 0 6px; padding: 6px 8px; border: 1px solid #ECC9D0; border-radius: 9px; color: var(--error); background: #FFF5F5; font-size: 12px; line-height: 1.4; }
+.retry { min-height: 38px; flex: none; border: 1px solid #E1AAB6; border-radius: 7px; padding: 3px 6px; color: var(--error); background: var(--panel); font-size: 11px; }
+.retry:not(:disabled):hover { background: #F9E8EB; }
+.suggestion-dialog { width: min(420px, calc(100% - 24px)); max-height: calc(var(--room-viewport, 100dvh) - 24px); padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--ink); box-shadow: 0 16px 45px #17151F2A; }
+.suggestion-dialog::backdrop { background: #17151F6E; }
+.suggestion-head { padding: 17px 18px 14px; border-bottom: 1px solid var(--line-faint); background: var(--sidebar); }
+.suggestion-head h2 { font-size: 19px; line-height: 1.35; letter-spacing: -.03em; }
+.suggestion-head p { margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.5; word-break: keep-all; }
+.suggestion-form { display: grid; gap: 12px; padding: 15px 18px 17px; }
+.suggestion-fields { display: grid; gap: 10px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.suggestion-fields label { display: grid; gap: 4px; color: var(--ink); font-size: 13px; font-weight: 720; }
+.suggestion-fields input, .suggestion-fields select, .suggestion-fields textarea { width: 100%; min-height: 40px; padding: 6px 9px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); font-weight: 480; font-size: 16px; }
+.suggestion-fields textarea { min-height: 106px; max-height: 220px; }
+.suggestion-privacy { color: var(--muted); font-size: 12px; line-height: 1.5; word-break: keep-all; }
+.suggestion-feedback { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.suggestion-feedback[data-state="error"] { color: var(--error); }
+.suggestion-feedback[data-state="success"] { color: var(--success); }
+.suggestion-actions { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
+.suggestion-actions button { min-height: 42px; padding: 5px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--muted); font-size: 13px; font-weight: 740; }
+.suggestion-actions button:hover:not(:disabled) { border-color: var(--blue); color: var(--blue-dark); }
+.suggestion-actions .suggestion-submit { border-color: transparent; background: var(--action-wash); color: var(--panel); }
+.suggestion-actions .suggestion-submit:hover:not(:disabled) { background: var(--blue-dark); color: var(--panel); }
+.avatar-art { --skin: #E3B68C; --hair: #14233A; --shirt: #709DDD; --light: #B9D5F7; }
+.avatar-art[data-persona="minjun"] { --skin: #DCA87E; --hair: #221D2E; --shirt: #6899C8; --light: #ACD2F5; }
+.avatar-art[data-persona="junhan"] { --skin: #F0C59F; --hair: #1C3047; --shirt: #D4E4F9; --light: #F0F7FF; }
+.avatar-art[data-persona="gisang"] { --skin: #E9B88A; --hair: #3B2940; --shirt: #607DC9; --light: #A9BDF5; }
+.avatar-art[data-persona="geonhwa"] { --skin: #DFA97F; --hair: #302944; --shirt: #7966AE; --light: #D4C3F1; }
+.avatar-art[data-persona="seungmin"] { --skin: #F1C3A3; --hair: #183D4B; --shirt: #4D9CA7; --light: #B8E5E8; }
+.skin { fill: var(--skin); }
+.hair { fill: var(--hair); }
+.shirt { fill: var(--shirt); }
+.shirt-light { fill: var(--light); }
+@media (min-width: 1100px) {
+  .member { --dx: 16px; --dy: 7px; }
+}
+@media (max-width: 760px) {
+  .app { height: var(--room-viewport, 100dvh); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .waiting-room { overflow: hidden; padding: max(5px, env(safe-area-inset-top)) 10px 5px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .lounge-inner { width: 100%; gap: 4px; }
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-mark svg { width: 20px; height: 20px; }
+  .brand strong { font-size: 15px; }
+  .brand small { font-size: 8px; margin-top: 1px; }
+  .lounge-heading, .specialties, .room-note { display: none; }
+  .lounge { padding: 5px 6px 3px; }
+  .lounge-top { padding-inline: 3px; }
+  .roster { padding-top: 3px; grid-auto-rows: 52px; }
+  .member { --dx: 10px; --dy: 3px; }
+  .figure { width: min(100%, 26px); }
+  .walker { width: 52px; height: 57px; }
+  .idle-bubble { top: -1px; font-size: 10px; padding: 4px 6px; }
+  .member strong { font-size: 10px; }
+  .member .rank { margin-top: 1px; font-size: 8px; }
+  .room-head { min-height: 49px; padding: 4px 11px; }
+  .speaker-mark { width: 36px; height: 36px; }
+  .speaker-mark .speaker-figure { width: 41px; height: 46px; }
+  .speaker strong { font-size: 13px; }
+  .speaker p { font-size: 10px; margin-top: 2px; }
+  .suggestion-open { min-height: 36px; padding: 3px 6px; font-size: 11px; }
+  .suggestion-open svg { width: 12px; height: 12px; }
+  .suggestion-head { padding: 13px 13px 10px; }
+  .suggestion-form { padding: 12px 13px 13px; }
+  .room-scroll { padding-inline: 11px; }
+  .content { padding: 11px 0; }
+  .welcome { padding-bottom: 9px; }
+  .welcome h1 { font-size: clamp(26px, 7.6vw, 39px); margin: 3px 0 5px; }
+  .welcome p:last-child { font-size: 13px; }
+  .compose { width: calc(100% - 22px); padding-bottom: max(7px, env(safe-area-inset-bottom)); }
+  .compose-row { min-height: 60px; padding: 6px; }
+  .hint { font-size: 10px; }
+  .review-option { font-size: 10px; }
+  .mobile-note { display: inline; }
+}
+@media (max-width: 760px) and (max-height: 600px) {
+  .member { --dy: 2px; }
+  .content[data-empty="true"] { justify-content: flex-start; }
+}
+@media (max-width: 355px) {
+  .suggestion-full { display: none; }
+  .suggestion-short { display: inline; }
+}
+@media (max-width: 760px) {
+  html[data-keyboard="true"] .roster { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 43px; gap: 2px; }
+  html[data-keyboard="true"] .member { --dx: 0px; --dy: 0px; }
+  html[data-keyboard="true"] .figure { width: min(100%, 26px); }
+  html[data-keyboard="true"] .member strong { font-size: 10px; }
+  html[data-keyboard="true"] .member .rank { display: none; }
+  html[data-keyboard="true"] .roam-foot { animation: none; }
+  html[data-keyboard="true"] .lounge-top { display: none; }
+  html[data-keyboard="true"] .mobile-note { display: none; }
+  html[data-keyboard="true"] .content[data-empty="true"] { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roamer, .roam-foot { animation: none; }
+  .walk-leg { animation: none; }
+  .reply-dots i, .reply-typing::after { animation: none; }
+}
+</style>
+</head>
+<body>
+<svg class="svg-bank" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="signal-mark" viewBox="0 0 24 24"><path d="M4 14.5h4l2.5-7 3 10 2-5H20M12 2.5v2m0 15v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-opacity=".6"/></symbol>
+  <symbol id="person-up" viewBox="0 0 72 79"><path d="M27 47h18l-2 23h-5l-2-17-2 17h-5Z" fill="#2E4974"/><path d="M27 72h7m4 0h8" stroke="#111F39" stroke-width="4" stroke-linecap="round"/><use href="#walk-body"/></symbol>
+  <symbol id="walk-body" viewBox="0 0 72 79"><path class="shirt" d="M25 34q4-5 11-5 8 0 12 5l3 18h-5l-2-12v11H28V40l-2 12h-5Z"/><path class="shirt-light" d="M29 33l7 6 7-6v16H29Z"/><path class="skin" d="M32 27h8v6h-8z"/><ellipse class="skin" cx="36" cy="21" rx="11" ry="10.7"/><path class="hair" d="M25 23c-4-10 2-16 11-16 8 0 13 5 12 14l-4-6c-4 3-9 3-15 3l-2 6Z"/><path d="M32 22h.2m7.6 0h.2" stroke="#23344B" stroke-width="1.8" stroke-linecap="round"/><path d="M34 26q2 1 4 0" fill="none" stroke="#8D594F" stroke-width="1" stroke-linecap="round"/></symbol>
+  <symbol id="roam-foot-near" viewBox="0 0 72 79"><path d="M31 48l-1 21" stroke="#2E4974" stroke-width="5" stroke-linecap="round"/><path d="M28 70h6" stroke="#111F39" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="roam-foot-far" viewBox="0 0 72 79"><path d="M41 48l1 21" stroke="#385788" stroke-width="5" stroke-linecap="round"/><path d="M40 70h6" stroke="#111F39" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="badge-changbeom" viewBox="0 0 72 79"><path d="M28 19h7v5h-7zm9 0h7v5h-7zm-2 2h2" fill="none" stroke="#253852" stroke-width=".9" stroke-linejoin="round"/><path d="M32 40h8v7h-8z" fill="#D1E2FB" stroke="#355783" stroke-width=".8"/><path d="M34 42h4m-4 2h4" stroke="#5578A5" stroke-width=".6"/></symbol>
+  <symbol id="badge-minjun" viewBox="0 0 72 79"><path d="M26 15q9-9 20 0l3 3q-12-1-23 0Z" fill="#4675AB"/><circle cx="36" cy="42" r="3.7" fill="#FCF3D5" stroke="#3D5873" stroke-width=".8"/><path d="M33 42h6m-3-3v6" stroke="#748699" stroke-width=".6"/></symbol>
+  <symbol id="badge-junhan" viewBox="0 0 72 79"><path d="M27 34q-3 8 3 11l2-5m13-6q3 8-3 11l-2-5" fill="none" stroke="#4D7799" stroke-width=".9"/><path d="M36 40v6m-3-3h6" stroke="#4A876F" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="badge-gisang" viewBox="0 0 72 79"><path d="M32 45a2 2 0 0 1 0-4 3 3 0 0 1 6-1 2.5 2.5 0 1 1 1 5z" fill="#EEF7FE" stroke="#6A89B6" stroke-width=".8"/></symbol>
+  <symbol id="badge-geonhwa" viewBox="0 0 72 79"><path d="M33 42h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2l-2 1v-1h-2z" fill="#EEE5FA" stroke="#574378" stroke-width=".7"/><path d="M31 38h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-3l-2 1v-1h-1a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z" fill="#FBF6FF" stroke="#574378" stroke-width=".7"/><path d="M32 40h4" stroke="#7966AE" stroke-width=".75" stroke-linecap="round"/></symbol>
+  <symbol id="badge-seungmin" viewBox="0 0 72 79"><rect x="32" y="39" width="8" height="8" rx="1.4" fill="#E7FCFF" stroke="#2F707B" stroke-width=".8"/><path d="M34 38v1m4-1v1m-4 8v1m4-1v1m-7-6h1m8 0h1m-10 2h1m8 0h1m-7-1h4m-2-2v4" stroke="#388D9A" stroke-width=".75" stroke-linecap="round"/></symbol>
+</svg>
+<div class="app">
+  <aside class="waiting-room" aria-label="캐릭터 대기실">
+    <div class="lounge-inner">
+      <header class="brand-row">
+        <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#signal-mark"/></svg></span><span><strong>운관대AI</strong><small>BANDAL PLAY</small></span></div>
+        <div class="brand-actions">
+          <button class="back" id="new-chat" type="button">새 채팅</button>
+          <a class="back" href="/matgim/"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M14 10H5m4-4-4 4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>맡김</a>
+        </div>
+      </header>
+      <div class="lounge-heading">
+        <p class="eyebrow">BANDAL PLAY · 01</p>
+        <h2>대기실</h2>
+        <p>계산부터 AI까지, 각자 관심사가 다른 여섯 명이 대기실을 둘러보고 있어요.</p>
+      </div>
+      <section class="lounge" aria-label="여섯 캐릭터가 돌아다니는 공간">
+        <div class="lounge-top"><span>대기실 · 06</span><p class="count" id="count">6명 대기 중</p></div>
+        <ul class="roster" id="roster">
+          <li class="member" data-persona="changbeom" aria-label="조창범 병장, 숫자 계산·암기·손익·쥐 관련 이야기">
+            <div class="roamer">
+              <div class="figure" aria-hidden="true"><svg class="avatar-art" data-persona="changbeom" viewBox="0 0 72 79"><use class="roam-foot" href="#roam-foot-near"/><use class="roam-foot" href="#roam-foot-far"/><use href="#walk-body"/><use href="#badge-changbeom"/></svg></div>
+              <strong>조창범</strong><span class="rank">병장</span>
+            </div>
+          </li>
+          <li class="member" data-persona="minjun" aria-label="배민준 상병, 스포츠·잡학">
+            <div class="roamer">
+              <div class="figure" aria-hidden="true"><svg class="avatar-art" data-persona="minjun" viewBox="0 0 72 79"><use class="roam-foot" href="#roam-foot-near"/><use class="roam-foot" href="#roam-foot-far"/><use href="#walk-body"/><use href="#badge-minjun"/></svg></div>
+              <strong>배민준</strong><span class="rank">상병</span>
+            </div>
+          </li>
+          <li class="member" data-persona="junhan" aria-label="김준한 병장, 대화·소통·의학 일반 정보·위로휴가">
+            <div class="roamer">
+              <div class="figure" aria-hidden="true"><svg class="avatar-art" data-persona="junhan" viewBox="0 0 72 79"><use class="roam-foot" href="#roam-foot-near"/><use class="roam-foot" href="#roam-foot-far"/><use href="#walk-body"/><use href="#badge-junhan"/></svg></div>
+              <strong>김준한</strong><span class="rank">병장</span>
+            </div>
+          </li>
+          <li class="member" data-persona="gisang" aria-label="윤기상 일병, 날씨·기상">
+            <div class="roamer">
+              <div class="figure" aria-hidden="true"><svg class="avatar-art" data-persona="gisang" viewBox="0 0 72 79"><use class="roam-foot" href="#roam-foot-near"/><use class="roam-foot" href="#roam-foot-far"/><use href="#walk-body"/><use href="#badge-gisang"/></svg></div>
+              <strong>윤기상</strong><span class="rank">일병</span>
+            </div>
+          </li>
+          <li class="member" data-persona="geonhwa" aria-label="박건화 병장, 노무현 관련 공개 역사·잡담·밸런스 게임">
+            <div class="roamer">
+              <div class="figure" aria-hidden="true"><svg class="avatar-art" data-persona="geonhwa" viewBox="0 0 72 79"><use class="roam-foot" href="#roam-foot-near"/><use class="roam-foot" href="#roam-foot-far"/><use href="#walk-body"/><use href="#badge-geonhwa"/></svg></div>
+              <strong>박건화</strong><span class="rank">병장</span>
+            </div>
+          </li>
+          <li class="member" data-persona="seungmin" aria-label="백승민 병장, AI·기술 설명">
+            <div class="roamer">
+              <div class="figure" aria-hidden="true"><svg class="avatar-art" data-persona="seungmin" viewBox="0 0 72 79"><use class="roam-foot" href="#roam-foot-near"/><use class="roam-foot" href="#roam-foot-far"/><use href="#walk-body"/><use href="#badge-seungmin"/></svg></div>
+              <strong>백승민</strong><span class="rank">병장</span>
+            </div>
+          </li>
+        </ul>
+        <span class="idle-bubble" id="idle-bubble" aria-hidden="true" hidden></span>
+      </section>
+      <ul class="specialties" aria-label="캐릭터 관심사">
+        <li><strong>조창범 병장</strong>숫자 계산 · 암기 · 손익 · 쥐 관련 이야기</li>
+        <li><strong>배민준 상병</strong>스포츠 · 잡학</li>
+        <li><strong>김준한 병장</strong>대화 · 소통 · 의학 일반 정보 · 위로휴가</li>
+        <li><strong>윤기상 일병</strong>날씨 · 기상캐스터</li>
+        <li><strong>박건화 병장</strong>노무현 관련 공개 역사 · 잡담 · 밸런스 게임</li>
+        <li><strong>백승민 병장</strong>AI · 기술 설명</li>
+      </ul>
+      <p class="room-note">공개용 가상 캐릭터 체험입니다. 실제 인물의 발언이나 기관의 안내를 제공하지 않습니다.</p>
+    </div>
+  </aside>
+  <main class="room" aria-label="운관대AI 공동 채팅">
+    <header class="room-head">
+      <div class="speaker" id="speaker" data-phase="idle">
+        <span class="speaker-mark" id="speaker-anchor" aria-hidden="true"><svg id="speaker-idle" viewBox="0 0 24 24" fill="none" color="#6D28D9"><use href="#signal-mark"/></svg><svg class="speaker-figure avatar-art" id="speaker-figure" viewBox="0 0 72 79" hidden><use href="#person-up"/><use id="speaker-badge" href="#badge-changbeom"/></svg></span>
+        <div role="status"><strong id="speaker-name">공동 채팅</strong><p id="speaker-state">6명이 대기 중이에요</p></div>
+      </div>
+      <div class="room-badges">
+        <button class="suggestion-open" id="suggestion-open" type="button" aria-label="개발자에게 아이디어 제안" aria-haspopup="dialog" aria-controls="suggestion-dialog">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.5 15.5c0-2-2.2-2.7-2.2-5.5a5.7 5.7 0 0 1 11.4 0c0 2.8-2.2 3.5-2.2 5.5M8.5 18h7m-5.2 3h3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 2v1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span class="suggestion-full" aria-hidden="true">개발자에게 아이디어 제안</span><span class="suggestion-short" aria-hidden="true">아이디어 제안</span>
+        </button>
+        <span class="presence" id="presence" title="최근 접속 신호를 보낸 브라우저 수">접속 인원 확인 중</span>
+        <span class="visually-hidden" id="mode" role="status">연결 확인 중</span>
+      </div>
+    </header>
+    <div class="room-scroll" id="room-scroll">
+      <div class="content" id="content" data-empty="true">
+        <section class="welcome" id="welcome" aria-labelledby="title">
+          <p class="eyebrow">운관대AI · 공동 채팅</p>
+          <h1 id="title">무엇이 궁금하세요?</h1>
+          <p>질문에 맞는 캐릭터가 걸어와 답해요. 원하는 캐릭터가 있다면 이름을 직접 불러 보세요.</p>
+        </section>
+        <div class="log" id="log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="대화 기록" hidden></div>
+      </div>
+    </div>
+    <form id="compose" class="compose">
+      <div class="error" id="error" hidden><p id="error-text" role="status"></p><button class="retry" id="retry" type="button">다시 보내기</button></div>
+      <div class="compose-row">
+        <label class="visually-hidden" for="message">채팅 메시지</label><textarea id="message" maxlength="500" rows="2" placeholder="무엇이 궁금하세요?" aria-describedby="input-hint"></textarea>
+        <button class="send" id="send" type="submit" aria-label="보내기" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5m-5 5 5-5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <label class="review-option"><input id="review-opt-in" type="checkbox" autocomplete="off" aria-labelledby="review-label" aria-describedby="review-explanation"><span><strong id="review-label">이 질문을 운영자 검토에 공유</strong><br><span id="review-explanation">선택 사항이에요. 질문·답변·캐릭터·작성 시각은 답변 개선을 위해 최대 30일 보관해요.</span></span></label>
+      <p class="hint" id="input-hint"><span id="privacy-hint">개인정보나 실제 업무 정보는 입력하지 마세요.</span><span class="mobile-note"> 가상 캐릭터 체험입니다.</span> <a class="operator-link" href="/ungwandae/review/">운영자 검토</a></p>
+      <p class="visually-hidden" id="copy-feedback" role="status"></p>
+    </form>
+  </main>
+</div>
+<dialog class="suggestion-dialog" id="suggestion-dialog" aria-labelledby="suggestion-heading" aria-describedby="suggestion-intro">
+  <div class="suggestion-head">
+    <h2 id="suggestion-heading">개발자에게 아이디어 제안</h2>
+    <p id="suggestion-intro">새 캐릭터나 추가됐으면 하는 기능을 개발자에게 전해 보세요.</p>
+  </div>
+  <form class="suggestion-form" id="suggestion-form">
+    <fieldset class="suggestion-fields" id="suggestion-fields">
+      <label>분류
+        <select id="suggestion-category" autofocus required>
+          <option value="character">캐릭터 제안</option>
+          <option value="feature">기능 제안</option>
+          <option value="other">기타 의견</option>
+        </select>
+      </label>
+      <label>제목 <input id="suggestion-title" type="text" maxlength="80" placeholder="아이디어를 한 줄로 적어 주세요" required></label>
+      <label>내용 <textarea id="suggestion-detail" rows="4" maxlength="600" placeholder="어떤 점이 재미있거나 편해질지 알려 주세요" required></textarea></label>
+      <p class="suggestion-privacy">제안은 운영자에게만 전달되며 검토를 위해 최대 30일 보관돼요. 개인정보나 실제 업무 정보는 적지 마세요.</p>
+    </fieldset>
+    <p class="suggestion-feedback" id="suggestion-feedback" role="status" tabindex="-1" hidden></p>
+    <div class="suggestion-actions">
+      <button id="suggestion-close" type="button">닫기</button>
+      <button class="suggestion-submit" id="suggestion-submit" type="submit">제안 보내기</button>
+    </div>
+  </form>
+</dialog>
+<div class="walker" id="walker" aria-hidden="true" hidden>
+  <svg class="avatar-art" id="walker-figure" viewBox="0 0 72 79">
+    <g class="walk-leg"><path d="M31 48l-1 21" stroke="#2E4974" stroke-width="5" stroke-linecap="round"/><path d="M28 70h6" stroke="#111F39" stroke-width="4" stroke-linecap="round"/></g>
+    <g class="walk-leg"><path d="M41 48l1 21" stroke="#385788" stroke-width="5" stroke-linecap="round"/><path d="M40 70h6" stroke="#111F39" stroke-width="4" stroke-linecap="round"/></g>
+    <use href="#walk-body"/><use id="walker-badge" href="#badge-changbeom"/>
+  </svg>
+</div>
+<script>
+(() => {
+  "use strict";
+
+  const names = {
+    changbeom: "조창범 병장",
+    minjun: "배민준 상병",
+    junhan: "김준한 병장",
+    gisang: "윤기상 일병",
+    geonhwa: "박건화 병장",
+    seungmin: "백승민 병장",
+  };
+  const byId = id => document.getElementById(id);
+  const cast = [...byId("roster").querySelectorAll(".member")].map(member => ({
+    node: member,
+    roamer: member.querySelector(".roamer"),
+    figure: member.querySelector(".figure"),
+  }));
+  const stage = byId("speaker");
+  const stageAnchor = byId("speaker-anchor");
+  const stageFigure = byId("speaker-figure");
+  const stageBadge = byId("speaker-badge");
+  const stageIdle = byId("speaker-idle");
+  const stageName = byId("speaker-name");
+  const stageState = byId("speaker-state");
+  const walker = byId("walker");
+  const walkerFigure = byId("walker-figure");
+  const walkerBadge = byId("walker-badge");
+  const banter = byId("idle-bubble");
+  const count = byId("count");
+  const content = byId("content");
+  const roomScroll = byId("room-scroll");
+  const welcome = byId("welcome");
+  const log = byId("log");
+  const input = byId("message");
+  const send = byId("send");
+  const modeBadge = byId("mode");
+  const errorBanner = byId("error");
+  const errorText = byId("error-text");
+  const retry = byId("retry");
+  const form = byId("compose");
+  const presence = byId("presence");
+  const reviewOptIn = byId("review-opt-in");
+  const newChat = byId("new-chat");
+  const copyFeedback = byId("copy-feedback");
+  const suggestionOpen = byId("suggestion-open");
+  const suggestionDialog = byId("suggestion-dialog");
+  const suggestionForm = byId("suggestion-form");
+  const suggestionFields = byId("suggestion-fields");
+  const suggestionCategory = byId("suggestion-category");
+  const suggestionTitle = byId("suggestion-title");
+  const suggestionDetail = byId("suggestion-detail");
+  const suggestionFeedback = byId("suggestion-feedback");
+  const suggestionClose = byId("suggestion-close");
+  const suggestionSubmit = byId("suggestion-submit");
+  const history = [];
+  let mode = "checking";
+  let pending = "";
+  let pendingMessage = null;
+  let pendingReview = false;
+  let busy = false;
+  let error = "";
+  let banterTimer;
+  let talkingMember;
+  let walkingMotion;
+  let presenceTimer;
+  let presenceGeneration = 0;
+  let suggestionBusy = false;
+  let suggestionSaved = false;
+  const presenceId = browserPresenceId();
+
+  function node(tag, className, text) {
+    const item = document.createElement(tag);
+    item.className = className;
+    item.textContent = text;
+    return item;
+  }
+
+  function renderMessage(turn) {
+    const user = turn.role === "user";
+    const message = node("div", "message " + turn.role, "");
+    const label = user ? "나" : names[turn.persona] + (turn.kind === "calculation" ? " · 복무 계산"
+      : turn.mode === "sample" ? " · 예시 답변" : "");
+    message.append(node("span", "message-label", label));
+    if (user) message.append(node("p", "bubble", turn.content));
+    else {
+      const { entries, marks } = replySources(turn.sources, turn.content);
+      const bubble = renderReplyText(turn.content, marks, entries);
+      message.append(bubble);
+      if (entries.length) {
+        const sourcePanel = node("div", "sources", "");
+        const list = node("ul", "", "");
+        for (const source of entries) {
+          const item = node("li", "", "");
+          const link = sourceLink(source, source.number + ". " + source.title, "");
+          link.append(node("small", "", source.host));
+          item.append(link);
+          list.append(item);
+        }
+        sourcePanel.append(node("strong", "", "웹 출처"), list);
+        message.append(sourcePanel);
+      }
+      if (turn.searchStatus === "limited" || turn.searchStatus === "unavailable") {
+        message.append(node("p", "search-note", turn.searchStatus === "limited"
+          ? "검색 한도에 도달해 웹 확인 없이 답했어요."
+          : "웹에서 확인할 수 있는 출처를 찾지 못했어요."));
+      }
+      if (typeof turn.reviewSaved === "boolean") {
+        message.append(node("p", "search-note", turn.reviewSaved
+          ? "운영자 검토에 공유했어요."
+          : "이 답변은 운영자 검토에 저장되지 않았어요."));
+      }
+      const copy = node("button", "copy-reply", "답변 복사");
+      copy.type = "button";
+      copy.addEventListener("click", () => copyReply(copy, bubble, entries));
+      message.append(copy);
+    }
+    return message;
+  }
+
+  async function copyReply(button, bubble, entries) {
+    if (button.disabled) return;
+    button.disabled = true;
+    copyFeedback.textContent = "";
+    try {
+      const sources = entries.map(item => item.number + ". " + item.title + " " + item.url);
+      const text = bubble.textContent.trim() + (sources.length ? "\n\n출처\n" + sources.join("\n") : "");
+      await navigator.clipboard.writeText(text);
+      if (!button.isConnected) return;
+      button.textContent = "복사했어요";
+      copyFeedback.textContent = "답변을 클립보드에 복사했어요.";
+    } catch (_) {
+      if (!button.isConnected) return;
+      button.textContent = "복사할 수 없어요";
+      copyFeedback.textContent = "클립보드에 접근할 수 없어요. 답변을 선택해 직접 복사해 주세요.";
+    } finally {
+      if (button.isConnected) window.setTimeout(() => {
+        button.textContent = "답변 복사";
+        button.disabled = false;
+      }, 2200);
+    }
+  }
+
+  function replySources(raw, text) {
+    const unique = new Map();
+    const marks = [];
+    for (const item of Array.isArray(raw) ? raw.slice(0, 16) : []) {
+      if (!item || typeof item.url !== "string") continue;
+      let url;
+      try { url = new URL(item.url); } catch (_) { continue; }
+      if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) continue;
+      const hostname = url.hostname.replace(/\.$/, "");
+      if (!hostname.includes(".") || /^[\d.]+$/.test(hostname) || /\.(?:localhost|local|internal)$/.test(hostname)) continue;
+      if (!unique.has(url.href) && unique.size < 6) {
+        const title = typeof item.title === "string" ? item.title.trim().slice(0, 140) : "";
+        unique.set(url.href, { url: url.href, title: title || url.hostname, host: url.hostname, number: unique.size + 1 });
+      }
+      const source = unique.get(url.href);
+      if (!source || !Number.isInteger(item.end) || item.end <= 0 || item.end > text.length) continue;
+      // Offsets are UTF-16 code units. Keep any surrogate pair together.
+      const end = /[\uD800-\uDBFF]/.test(text.charAt(item.end - 1)) && /[\uDC00-\uDFFF]/.test(text.charAt(item.end))
+        ? item.end + 1 : item.end;
+      if (!marks.some(mark => mark.end === end && mark.source === source)) marks.push({ end, source });
+    }
+    return { entries: [...unique.values()], marks: marks.sort((left, right) => left.end - right.end) };
+  }
+
+  function sourceLink(source, text, className) {
+    const link = node("a", className, text);
+    link.href = source.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label", "출처 " + source.number + ", " + source.title + ", 새 탭");
+    return link;
+  }
+
+  function renderReplyText(text, marks, sources) {
+    const bubble = node("p", "bubble", "");
+    const allowedUrls = new Set(sources.map(source => source.url));
+    const skipped = [];
+    // Keep raw offsets for annotations while omitting links already rendered as citations.
+    for (const link of text.matchAll(/(\()?\[[^\]\r\n]+\]\((https?:\/\/(?:[^\s()<>]|\([^\s()<>]*\))+)\)(\))?/g)) {
+      let href;
+      try { href = new URL(link[2]).href; } catch (_) { continue; }
+      if (!allowedUrls.has(href)) continue;
+      const from = link.index + (link[1] && !link[3] ? 1 : 0);
+      const to = link.index + link[0].length - (link[3] && !link[1] ? 1 : 0);
+      skipped.push({ from, to });
+    }
+    function appendText(parent, from, to) {
+      let cursor = from;
+      for (const gap of skipped) {
+        if (gap.from >= to) break;
+        if (gap.to <= cursor) continue;
+        if (gap.from > cursor) parent.append(document.createTextNode(text.slice(cursor, gap.from)));
+        cursor = gap.to;
+      }
+      if (cursor < to) parent.append(document.createTextNode(text.slice(cursor, to)));
+    }
+    let nextMark = 0;
+    function appendRange(parent, from, to) {
+      let cursor = from;
+      while (nextMark < marks.length && marks[nextMark].end <= to) {
+        const mark = marks[nextMark++];
+        const end = Math.max(cursor, mark.end);
+        if (end > cursor) appendText(parent, cursor, end);
+        parent.append(sourceLink(mark.source, "[" + mark.source.number + "]", "source-marker"));
+        cursor = end;
+      }
+      if (cursor < to) appendText(parent, cursor, to);
+    }
+    let start = 0;
+    for (const match of text.matchAll(/\*\*([^*\n]+)\*\*/g)) {
+      appendRange(bubble, start, match.index);
+      const strong = node("strong", "", "");
+      start = match.index + match[0].length;
+      appendRange(strong, match.index + 2, start - 2);
+      bubble.append(strong);
+    }
+    appendRange(bubble, start, text.length);
+    return bubble;
+  }
+
+  function waitingMessage() {
+    const message = node("div", "message assistant reply-waiting", "");
+    message.setAttribute("aria-hidden", "true");
+    const dots = node("span", "reply-dots", "");
+    dots.append(node("i", "", ""), node("i", "", ""), node("i", "", ""));
+    message.append(dots);
+    return message;
+  }
+
+  function keepConversationEnd(update) {
+    const nearEnd = roomScroll.scrollHeight - roomScroll.clientHeight - roomScroll.scrollTop < 72;
+    update();
+    if (nearEnd) roomScroll.scrollTop = roomScroll.scrollHeight;
+  }
+
+  function revealReply(message) {
+    if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.requestAnimationFrame) {
+      keepConversationEnd(() => log.append(message));
+      return Promise.resolve();
+    }
+    const plain = message.querySelector(".bubble").cloneNode(true);
+    plain.querySelectorAll(".source-marker").forEach(marker => marker.remove());
+    const text = plain.textContent;
+    const glyphs = typeof Intl.Segmenter === "function"
+      ? Array.from(new Intl.Segmenter("ko", { granularity: "grapheme" }).segment(text), item => item.segment)
+      : Array.from(text);
+    if (!glyphs.length) {
+      keepConversationEnd(() => log.append(message));
+      return Promise.resolve();
+    }
+    const visual = node("div", "message assistant reply-reveal", "");
+    visual.setAttribute("aria-hidden", "true");
+    const body = node("p", "bubble reply-typing", "");
+    visual.append(node("span", "message-label", message.querySelector(".message-label").textContent), body);
+    keepConversationEnd(() => log.append(visual));
+
+    const duration = Math.min(4000, Math.max(800, glyphs.length * 18));
+    return new Promise(resolve => {
+      let start;
+      let frame;
+      let shown = 0;
+      let finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        if (frame !== undefined) window.cancelAnimationFrame(frame);
+        document.removeEventListener("visibilitychange", finishWhenHidden);
+        keepConversationEnd(() => visual.replaceWith(message));
+        resolve();
+      }
+      function finishWhenHidden() {
+        if (document.hidden) finish();
+      }
+      function tick(now) {
+        if (start === undefined) start = now;
+        const elapsed = now - start;
+        if (elapsed >= duration) {
+          finish();
+          return;
+        }
+        const next = Math.max(1, Math.floor(elapsed / duration * glyphs.length));
+        if (next > shown) {
+          shown = next;
+          keepConversationEnd(() => { body.textContent = glyphs.slice(0, shown).join(""); });
+        }
+        frame = window.requestAnimationFrame(tick);
+      }
+      document.addEventListener("visibilitychange", finishWhenHidden);
+      frame = window.requestAnimationFrame(tick);
+    });
+  }
+
+  function updateConversationView(scrollToEnd = true) {
+    const empty = history.length === 0 && !pending;
+    content.dataset.empty = String(empty);
+    welcome.hidden = !empty;
+    log.hidden = empty;
+    if (scrollToEnd) roomScroll.scrollTop = empty ? 0 : roomScroll.scrollHeight;
+    updateControls();
+  }
+
+  function updateControls() {
+    send.disabled = (mode !== "luna" && mode !== "sample") || busy || !input.value.trim();
+    newChat.disabled = busy || (!history.length && !pending && !input.value.trim());
+    errorBanner.hidden = !error;
+    errorText.textContent = error;
+    retry.textContent = mode === "unavailable" ? "연결 다시 확인" : "다시 보내기";
+    retry.disabled = mode === "checking" || busy || (mode !== "unavailable" && !pending);
+  }
+
+  function setStage(phase, persona = "") {
+    const name = names[persona];
+    const standing = phase === "typing" || phase === "answering";
+    stage.dataset.phase = phase;
+    stageIdle.toggleAttribute("hidden", standing);
+    stageFigure.toggleAttribute("hidden", !standing);
+    if (name) {
+      stageFigure.dataset.persona = persona;
+      stageBadge.setAttribute("href", "#badge-" + persona);
+    }
+    stageName.textContent = name || "공동 채팅";
+    stageState.textContent = {
+      idle: cast.length + "명이 대기 중이에요",
+      routing: "질문에 맞는 캐릭터를 찾는 중",
+      entering: "대기실에서 걸어오는 중",
+      typing: "답변하는 중",
+      answering: "질문에 답했어요",
+      leaving: "대기실로 돌아가는 중",
+    }[phase];
+    count.textContent = (cast.length - (name ? 1 : 0)) + "명 대기 중";
+    for (const { node: member } of cast) {
+      member.dataset.active = String(member.dataset.persona === persona);
+    }
+  }
+
+  function setMode(next) {
+    mode = next;
+    modeBadge.dataset.mode = next;
+    modeBadge.textContent = {
+      checking: "연결 확인 중",
+      luna: "대화 연결 준비됨",
+      sample: "샘플 모드",
+      unavailable: "연결 오류",
+    }[next];
+    const note = next === "luna" ? "메시지는 AI에 전송돼요. 최신 정보가 필요하면 웹을 검색해요. "
+      : next === "sample" ? "준비된 예시 답변을 보여줘요. " : "";
+    byId("privacy-hint").textContent = note + "개인정보나 실제 업무 정보는 입력하지 마세요.";
+    updateControls();
+  }
+
+  async function requestJson(path, options, timeout) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeout);
+    try {
+      const result = await fetch(path, { ...options, signal: controller.signal, credentials: "same-origin" });
+      if (result.status === 429) throw new Error("rate-limit");
+      if (!result.ok) throw new Error("request");
+      return await result.json();
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  function showSuggestionFeedback(message, state = "") {
+    suggestionFeedback.dataset.state = state;
+    suggestionFeedback.textContent = message;
+    suggestionFeedback.hidden = !message;
+  }
+
+  function openSuggestion() {
+    if (suggestionDialog.open) return;
+    if (suggestionSaved) {
+      suggestionSaved = false;
+      suggestionForm.reset();
+      suggestionFields.hidden = false;
+      suggestionSubmit.hidden = false;
+      showSuggestionFeedback("");
+    }
+    suggestionDialog.showModal();
+  }
+
+  async function submitSuggestion(event) {
+    event.preventDefault();
+    if (suggestionBusy || suggestionSaved || !suggestionDialog.open) return;
+    const category = suggestionCategory.value;
+    const title = suggestionTitle.value.trim();
+    const detail = suggestionDetail.value.trim();
+    if (!["character", "feature", "other"].includes(category) || !title || title.length > 80 || !detail || detail.length > 600) {
+      showSuggestionFeedback("분류를 고르고 제목은 80자, 내용은 600자 이내로 적어 주세요.", "error");
+      (!title || title.length > 80 ? suggestionTitle : suggestionDetail).focus();
+      return;
+    }
+    suggestionBusy = true;
+    suggestionFields.disabled = true;
+    suggestionClose.disabled = true;
+    suggestionSubmit.disabled = true;
+    showSuggestionFeedback("개발자에게 아이디어를 전달하는 중이에요.");
+    try {
+      const result = await requestJson("./api/suggestions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, title, detail }),
+      }, 8000);
+      if (result?.ok !== true) throw new Error("invalid-result");
+      suggestionSaved = true;
+      suggestionFields.hidden = true;
+      suggestionSubmit.hidden = true;
+      showSuggestionFeedback("제안을 보냈어요. 개발자가 확인할 수 있어요.", "success");
+      suggestionFeedback.focus();
+    } catch (failure) {
+      showSuggestionFeedback(failure.message === "rate-limit"
+        ? "제안 한도에 도달했어요. 잠시 뒤 다시 보내 주세요."
+        : "제안을 보내지 못했어요. 내용을 그대로 두었으니 다시 시도해 주세요.", "error");
+    } finally {
+      suggestionBusy = false;
+      suggestionFields.disabled = false;
+      suggestionClose.disabled = false;
+      suggestionSubmit.disabled = false;
+    }
+  }
+
+  function browserPresenceId() {
+    const key = "ungwandae-presence-v1";
+    try {
+      const stored = localStorage.getItem(key);
+      if (stored && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(stored)) return stored;
+    } catch (_) {}
+    const bytes = new Uint8Array(16);
+    if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(bytes);
+    else for (let index = 0; index < bytes.length; index++) bytes[index] = Math.floor(Math.random() * 256);
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    const hex = [...bytes].map(byte => byte.toString(16).padStart(2, "0")).join("");
+    const id = [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+    try { localStorage.setItem(key, id); } catch (_) {}
+    return id;
+  }
+
+  async function reportPresence(generation) {
+    if (generation !== presenceGeneration || document.hidden) return;
+    if (navigator.onLine === false) {
+      presence.textContent = "접속 인원 확인 불가";
+      return;
+    }
+    presenceTimer = window.setTimeout(() => reportPresence(generation), 25000);
+    try {
+      const result = await requestJson("./api/presence", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: presenceId }),
+      }, 5000);
+      if (generation !== presenceGeneration) return;
+      presence.textContent = Number.isSafeInteger(result.count) && result.count >= 0
+        ? "현재 접속 " + result.count + "명" : "접속 인원 확인 불가";
+    } catch (_) {
+      if (generation === presenceGeneration) presence.textContent = "접속 인원 확인 불가";
+    }
+  }
+
+  function syncPresence() {
+    window.clearTimeout(presenceTimer);
+    const generation = ++presenceGeneration;
+    const canReport = !document.hidden && navigator.onLine !== false;
+    presence.textContent = canReport ? "접속 인원 확인 중" : "접속 인원 확인 불가";
+    if (canReport) reportPresence(generation);
+  }
+
+  async function detectMode() {
+    error = "";
+    setMode("checking");
+    try {
+      const status = await requestJson("./api/status", { cache: "no-store" }, 5000);
+      if (status.mode !== "luna" && status.mode !== "sample") throw new Error("invalid-status");
+      setMode(status.mode);
+    } catch (_) {
+      error = "서버에 연결하지 못했어요. 연결 상태를 다시 확인해 주세요.";
+      setMode("unavailable");
+    }
+  }
+
+  function waitForBeat(ms) {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? Promise.resolve()
+      : new Promise(resolve => window.setTimeout(resolve, ms));
+  }
+
+  async function walkBetween(persona, returning = false) {
+    if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !walker.animate) return;
+    const figure = cast.find(item => item.node.dataset.persona === persona)?.figure;
+    if (!figure) return;
+    const position = figure.getBoundingClientRect();
+    const front = stageAnchor.getBoundingClientRect();
+    if (!position.width || !front.width) return;
+    const [origin, target] = returning ? [front, position] : [position, front];
+    walkerFigure.dataset.persona = persona;
+    walkerBadge.setAttribute("href", "#badge-" + persona);
+    walker.hidden = false;
+    const size = walker.getBoundingClientRect();
+    const startX = origin.left + (origin.width - size.width) / 2;
+    const startY = origin.top + (origin.height - size.height) / 2;
+    const deltaX = target.left + (target.width - size.width) / 2 - startX;
+    const deltaY = target.top + (target.height - size.height) / 2 - startY;
+    const frames = Array.from({ length: 9 }, (_, index) => {
+      const fraction = index / 8;
+      const x = startX + fraction * deltaX;
+      const y = startY + fraction * deltaY;
+      return { transform: "translate(" + x + "px, " + (y - 3 * (index % 2)) + "px)" };
+    });
+    let motion;
+    try {
+      motion = walker.animate(frames, { duration: 1100, easing: "linear", fill: "both" });
+      walkingMotion = motion;
+      await motion.finished;
+    } catch (_) {
+      // A canceled presentation must not discard the answer.
+    } finally {
+      walker.hidden = true;
+      walkingMotion = null;
+      motion?.cancel();
+    }
+  }
+
+  function scheduleBanter() {
+    window.clearTimeout(banterTimer);
+    banter.hidden = true;
+    if (talkingMember) talkingMember.dataset.banter = "false";
+    if (busy || document.hidden || input.value.trim() || !cast.length) return;
+    banterTimer = window.setTimeout(() => {
+      const speaker = Math.random() < .22 ? cast[0] : cast[Math.floor(Math.random() * cast.length)];
+      const chorus = ["빔~~~", "빔~~~", "내로남빔!", "지금이 제일 싸다", "정가는 언제 오나요", "오늘도 기준은 나!", "대기실 속보: 간식 안건 상정!"];
+      if (speaker.node.dataset.persona === "changbeom" && Math.random() < .68) {
+        const pick = Math.random();
+        banter.textContent = pick < .45 ? "원숭!!" : pick < .9 ? "우끼!!" : "나병장5호봉이다";
+      } else {
+        banter.textContent = chorus[Math.floor(Math.random() * chorus.length)];
+      }
+      talkingMember = speaker.node;
+      talkingMember.dataset.banter = "true";
+      speaker.roamer.append(banter);
+      banter.hidden = false;
+      banterTimer = window.setTimeout(scheduleBanter, 3500);
+    }, 11500 + Math.random() * 8500);
+  }
+
+  function syncRoomVisibility() {
+    document.documentElement.dataset.roomPaused = String(document.hidden);
+    if (walkingMotion) {
+      if (document.hidden) walkingMotion.pause();
+      else walkingMotion.play();
+    }
+    scheduleBanter();
+    syncPresence();
+  }
+
+  async function getReply(text, shareForReview = false) {
+    if ((mode !== "luna" && mode !== "sample") || busy || !text) return;
+    const userTurn = { role: "user", content: text };
+    if (!pendingMessage || pending !== text) {
+      pendingMessage?.remove();
+      pendingMessage = renderMessage(userTurn);
+      log.append(pendingMessage);
+    }
+    pending = text;
+    pendingReview = shareForReview === true;
+    error = "";
+    busy = true;
+    const waiting = waitingMessage();
+    log.append(waiting);
+    scheduleBanter();
+    setStage("routing");
+    updateConversationView();
+    try {
+      const context = history.slice(-6).map(turn => turn.role === "assistant"
+        ? { role: turn.role, content: turn.content, persona: turn.persona }
+        : { role: turn.role, content: turn.content });
+      const response = await requestJson("./api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, history: context, ...(pendingReview ? { review: true } : {}) }),
+      }, 24000);
+      if ((response.mode !== "luna" && response.mode !== "sample") || !Object.hasOwn(names, response.persona)
+        || typeof response.reply !== "string" || !response.reply.trim()) {
+        throw new Error("invalid-reply");
+      }
+      setMode(response.mode);
+      setStage("entering", response.persona);
+      await walkBetween(response.persona);
+      const assistantTurn = {
+        role: "assistant", content: response.reply, persona: response.persona, mode: response.mode,
+        sources: response.sources, searchStatus: response.searchStatus, kind: response.kind,
+        reviewSaved: pendingReview ? response.reviewSaved === true : undefined,
+      };
+      const message = renderMessage(assistantTurn);
+      history.push(userTurn, assistantTurn);
+      pending = "";
+      pendingMessage = null;
+      pendingReview = false;
+      setStage("typing", response.persona);
+      waiting.remove();
+      await revealReply(message);
+      setStage("answering", response.persona);
+      updateConversationView(false);
+      await waitForBeat(5000);
+      setStage("leaving", response.persona);
+      await walkBetween(response.persona, true);
+    } catch (failure) {
+      error = failure.message === "rate-limit" ? "요청 한도에 도달했어요. 잠시 뒤 다시 보내 주세요."
+        : "답변을 받지 못했어요. 다시 보내거나 새 질문을 입력해 주세요.";
+    } finally {
+      waiting.remove();
+      busy = false;
+      setStage("idle");
+      updateControls();
+      scheduleBanter();
+    }
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (send.disabled || !text || text.length > 500) return;
+    const shareForReview = reviewOptIn.checked;
+    reviewOptIn.checked = false;
+    input.value = "";
+    getReply(text, shareForReview);
+  });
+  input.addEventListener("input", () => {
+    updateControls();
+    scheduleBanter();
+  });
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.isComposing) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
+  retry.addEventListener("click", () => {
+    if (mode === "unavailable") detectMode();
+    else if (pending) getReply(pending, pendingReview);
+  });
+  newChat.addEventListener("click", () => {
+    if (busy || newChat.disabled) return;
+    history.length = 0;
+    pending = "";
+    pendingMessage = null;
+    pendingReview = false;
+    if (mode !== "unavailable") error = "";
+    input.value = "";
+    reviewOptIn.checked = false;
+    log.replaceChildren();
+    copyFeedback.textContent = "";
+    setStage("idle");
+    updateConversationView();
+    scheduleBanter();
+    input.focus();
+  });
+  suggestionOpen.addEventListener("click", openSuggestion);
+  suggestionClose.addEventListener("click", () => { if (!suggestionBusy) suggestionDialog.close(); });
+  suggestionDialog.addEventListener("cancel", event => { if (suggestionBusy) event.preventDefault(); });
+  suggestionDialog.addEventListener("close", () => suggestionOpen.focus());
+  suggestionForm.addEventListener("submit", submitSuggestion);
+  if (window.visualViewport) {
+    const viewport = window.visualViewport;
+    const root = document.documentElement;
+    const syncComposerHeight = () => {
+      const textFieldFocused = [input, suggestionTitle, suggestionDetail].includes(document.activeElement);
+      const keyboardVisible = textFieldFocused && window.matchMedia("(max-width: 760px)").matches
+        && viewport.scale === 1 && window.innerHeight - viewport.height > 80;
+      root.dataset.keyboard = String(keyboardVisible);
+      if (keyboardVisible) root.style.setProperty("--room-viewport", Math.floor(viewport.height) + "px");
+      else root.style.removeProperty("--room-viewport");
+    };
+    viewport.addEventListener("resize", syncComposerHeight);
+    for (const field of [input, suggestionTitle, suggestionDetail]) {
+      field.addEventListener("focus", syncComposerHeight);
+      field.addEventListener("blur", syncComposerHeight);
+    }
+  }
+  document.addEventListener("visibilitychange", syncRoomVisibility);
+  window.addEventListener("online", syncPresence);
+  window.addEventListener("offline", syncPresence);
+  updateConversationView();
+  detectMode();
+  syncRoomVisibility();
+})();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69c8a620848d809',t:'MTc5NzI0NDMwMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69c8a620848d809',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

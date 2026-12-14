@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko" data-bandal-demo="true">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#6d28d9" />
+    <meta name="description" content="논문 탐색과 공부, 조건 비교, 결정 기록과 인수인계가 하나의 프로젝트에서 이어집니다." />
+    <title>LabVium · 연구가 이어지는 작업공간</title>
+    <link rel="canonical" href="https://bandal.app/LabVium" />
+    <link rel="icon" href="/LabVium/brand/labvium-icon-v2.svg" type="image/svg+xml" />
+    <link rel="icon" href="/LabVium/brand/labvium-icon-v2.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/LabVium/brand/labvium-icon-v2.png" />
+    <meta property="og:title" content="LabVium · 연구가 이어지는 작업공간" />
+    <meta property="og:description" content="논문 탐색부터 근거 비교, 결정과 인수인계까지 연결하세요." />
+    <meta property="og:image" content="https://bandal.app/LabVium/og-labvium.png" />
+    <script type="module" crossorigin src="/LabVium/assets/index-qsAqKL-g.js"></script>
+    <link rel="stylesheet" crossorigin href="/LabVium/assets/index-Ca6DZg7D.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>LabVium을 사용하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
+  <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69c8acf085ed809',t:'MTc5NzI0NDMyMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69c8acf085ed809',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

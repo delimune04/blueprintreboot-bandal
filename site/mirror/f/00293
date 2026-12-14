@@ -1,0 +1,1 @@
+import{Ct as e,Ot as t,Tt as n}from"./index-qsAqKL-g.js";import{t as r}from"./StatusBadge-De9GkN_5.js";var i=t();function a({state:t}){let{t:a}=n();return(0,i.jsx)(r,{tone:t===`saved`?`green`:t===`unsaved`||t===`saving`?`blue`:`rose`,children:a(e(t))})}export{a as t};

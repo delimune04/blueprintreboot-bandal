@@ -1,0 +1,1 @@
+import{Ot as e,Tt as t}from"./index-qsAqKL-g.js";var n=e();function r({children:e,label:r=`Page tools`}){let{t:i}=t();return(0,n.jsx)(`div`,{className:`toolbar`,role:`group`,"aria-label":i(r),children:e})}export{r as t};

@@ -1,0 +1,14 @@
+{
+  "name": "bandal-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assemble": "node assemble.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "cd ../frontend && npm ci --no-audit --no-fund && npm run demo:build && cd ../site && node assemble.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}
