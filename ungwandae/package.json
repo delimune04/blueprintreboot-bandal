@@ -1,0 +1,10 @@
+{
+  "name": "ungwandae",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/worker.test.mjs"
+  }
+}

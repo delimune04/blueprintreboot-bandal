@@ -1,0 +1,10 @@
+{
+  // 운관대AI — Cloudflare Worker 설정
+  "name": "ungwandae",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/ungwandae/api/*"] },
+  "observability": { "enabled": true }
+  // bandal.app이 Cloudflare로 옮겨진 뒤 아래 주석을 풀면 bandal.app/ungwandae/ 에 붙어요.
+  // "routes": [{ "pattern": "bandal.app/ungwandae*", "zone_name": "bandal.app" }]
+}
