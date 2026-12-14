@@ -41,7 +41,8 @@ test("skin motion is opt-in, entrance-only and leaves no lingering transform", a
 
 test("landing decoration stays hidden from assistive technology", async () => {
   const home = await read("../app/views/HomeView.tsx");
-  assert.match(home, /<div className="lv-hero-aura" aria-hidden="true">/);
-  assert.match(home, /<span className="lv-kicker-dot" aria-hidden="true" \/>/);
-  assert.match(home, /<span className="lv-workflow-icon" aria-hidden="true">/);
+  // The step sketches are illustrations of the real screens, not content.
+  const sketches = home.match(/className="lv-mock lv-mock--[a-z]+"[^>]*>/g) ?? [];
+  assert.equal(sketches.length, 4, "one sketch per step");
+  for (const sketch of sketches) assert.match(sketch, /aria-hidden="true"/);
 });

@@ -13,7 +13,7 @@ test("LabVium v2 symbol and icon are self-contained vectors with raster fallback
     assert.match(svg, /<title>LabVium<\/title>/, name);
     assert.doesNotMatch(svg, /href=|url\((?!#)|<image|<text/, `${name} has no external, raster or font dependency`);
   }
-  assert.match(await text("public/brand/labvium-symbol-v2.svg"), /fill="#7c3aed"[\s\S]*stroke="#5b21b6"[\s\S]*fill="#a78bfa"/);
+  assert.match(await text("public/brand/labvium-symbol-v2.svg"), /fill="#4f4494"[\s\S]*fill="#fff"[\s\S]*stroke="#dcd7f3"[\s\S]*fill="#a99fe0"/);
   for (const name of ["labvium-symbol-v2.png", "labvium-icon-v2.png"]) {
     const bytes = await file(`public/brand/${name}`);
     assert.equal(bytes.subarray(1, 4).toString(), "PNG", name);

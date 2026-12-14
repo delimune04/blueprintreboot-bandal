@@ -17,9 +17,9 @@
   flex-wrap: wrap;
   min-height: 3rem;
   padding: var(--space-2) var(--space-4);
-  border-bottom: 1px solid #d3c5eb;
-  background: #f6f1ff;
-  color: #44355d;
+  border-bottom: 1px solid var(--color-rule-faint);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
   font-size: 0.8125rem;
 }
 

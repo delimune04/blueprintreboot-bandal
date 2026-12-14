@@ -1,7 +1,7 @@
 // site/public/ 을 다시 조립한다. 나중 단계가 앞 단계를 덮어쓴다.
 //   1) assetdist/            저장소에 보관된 정적 페이지
 //   2) frontend/dist-demo/   LabVium 소스 빌드 (있으면) → /ku-ai/
-//   3) site/mirror/          2026-12-14에 공개 사이트에서 받아 둔 사본 (/LabVium/* → /ku-ai/*)
+//   3) site/mirror/          2026-12-14에 공개 사이트에서 받아 둔 사본 (LabVium 제외)
 //   4) bandal-home/fonts/    글꼴 → /fonts/
 //   5) ungwandae/public/     새 운관대AI → /ungwandae/
 //   6) site/home/            새 홈페이지
@@ -21,8 +21,8 @@ if (await exists(join(mirror, "manifest.json"))) {
     if (e.status !== 200 || e.idx === undefined) continue;
     let file = e.file;
     if (/__q_/.test(file) || file.includes("..")) continue;
-    if (file === "/LabVium/index.html") file = "/ku-ai/index.html";
-    else if (file.startsWith("/LabVium/")) file = "/ku-ai/" + file.slice("/LabVium/".length);
+    // LabVium은 frontend/ 소스에서 직접 빌드한다(2026-12-14 사본과 같은 파일임을 확인). 사본으로 덮어쓰지 않는다.
+    if (file.startsWith("/LabVium/") || file.startsWith("/ku-ai/")) continue;
     // SPA가 모든 경로에 같은 HTML을 돌려주는 경우: 확장자가 있는데 HTML이면 진짜 파일이 아니다
     if (/html/.test(e.type) && !/\.html?$/.test(file)) continue;
     if (file.startsWith("/ungwandae/")) continue; // 새 버전으로 교체
