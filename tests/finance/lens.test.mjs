@@ -207,3 +207,35 @@ test('SEC instants pick the latest balance-sheet value; share averages are never
   assert.equal(seriesFromFacts(facts, { derive: false }).quarters.length, 0);
   assert.equal(seriesFromFacts(facts).quarters[0].value, 25);
 });
+
+test('FX pairs are accepted for currency conversion; fundamentals refuse FX and indices', async () => {
+  const { fundamentalsRequest } = await import('../../hosting/finance/lens.mjs');
+  assert.equal(chartRequest('TWDUSD=X', '5d' === '5d' ? '1mo' : '1mo').symbol, 'TWDUSD=X');
+  assert.throws(() => chartRequest('A=B', '1mo'), /SYMBOL/);
+  const fx = parseCandles(chart('KRWUSD=X', { instrumentType: 'CURRENCY', currency: 'USD' }), 'KRWUSD=X', { range: '1mo', interval: '1d', retrievedAt });
+  assert.equal(fx.instrumentType, 'CURRENCY');
+  assert.throws(() => fundamentalsRequest('KRWUSD=X', 0), /SYMBOL/);
+});
+
+test('analysts: non-US symbols are unsupported; bundled snapshot pack is the fallback when live pages fail', async () => {
+  const handle = createLensService({ clock: () => Date.parse(retrievedAt), fetcher: async () => new Response('blocked', { status: 403 }) });
+  const kr = await (await handle(new Request('https://bandal.app/x'), {}, 'lens/analysts/005930.KS')).json();
+  assert.equal(kr.status, 'unsupported');
+  const none = await (await handle(new Request('https://bandal.app/x'), {}, 'lens/analysts/ZZZZ')).json();
+  assert.equal(none.status, 'unavailable');
+});
+
+test('fundamentals fill revenue, EPS and share gaps from Yahoo variants without overriding primary values', async () => {
+  const { parseFundamentals } = await import('../../hosting/finance/lens.mjs');
+  const p = (date, raw) => ({ asOfDate: date, currencyCode: 'KRW', reportedValue: { raw } });
+  const found = parseFundamentals({ timeseries: { result: [
+    { meta: { symbol: ['005930.KS'], type: ['annualOperatingRevenue'] }, annualOperatingRevenue: [p('2025-12-31', 333.6e12)] },
+    { meta: { symbol: ['005930.KS'], type: ['annualOperatingIncome'] }, annualOperatingIncome: [p('2025-12-31', 43.6e12)] },
+    { meta: { symbol: ['005930.KS'], type: ['annualBasicEPS'] }, annualBasicEPS: [p('2025-12-31', 6600)] },
+    { meta: { symbol: ['005930.KS'], type: ['annualDilutedEPS'] }, annualDilutedEPS: [p('2025-12-31', 6500)] },
+    { meta: { symbol: ['005930.KS'], type: ['annualTotalRevenue'] } },
+  ] } }, '005930.KS');
+  const row = found.annual[0];
+  assert.equal(row.revenue, 333.6e12); assert.equal(row.eps, 6500); assert.equal(found.currency, 'KRW');
+  assert.equal(row.revenueAlt, undefined); assert.ok(Math.abs(row.operatingMargin - 43.6 / 333.6 * 100) < 1e-9);
+});

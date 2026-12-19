@@ -4,13 +4,15 @@
 // challenge solving or retry on 401/403/429. Requests declare who is asking.
 // Financial series: SEC companyconcept with the operator's declared SEC_USER_AGENT.
 // Every failure is an explicit state; nothing is interpolated or invented.
+import { createAnalystService, loadAnalystResearch, validateAnalystResearch } from './analysts.mjs';
 
 const YAHOO_UA = 'Mozilla/5.0 (compatible; BANDAL-Finance/1.0; +https://bandal.app/finance/lens/; support@bandal.app)';
-const SYMBOL = /^\^?[A-Z0-9][A-Z0-9.\-]{0,15}$/;
+// Equities (AAPL, 005930.KS, BRK-B), indices (^GSPC) and FX pairs used for currency conversion (TWDUSD=X).
+const SYMBOL = /^\^?[A-Z0-9][A-Z0-9.\-]{0,14}(?:=X)?$/;
 const TICKER = /^[A-Z0-9][A-Z0-9.\-]{0,11}$/;
 const RANGES = { '1mo': '1d', '3mo': '1d', '6mo': '1d', '1y': '1d', '2y': '1d', '5y': '1d', '10y': '1wk', 'max': '1mo' };
 const INTERVALS = new Set(['1d', '1wk', '1mo']);
-const INSTRUMENTS = new Set(['EQUITY', 'ETF', 'INDEX']);
+const INSTRUMENTS = new Set(['EQUITY', 'ETF', 'INDEX', 'CURRENCY']);
 const MAX_CHART_BYTES = 2 * 1024 * 1024;
 const MAX_SEARCH_BYTES = 256 * 1024;
 const MAX_CONCEPT_BYTES = 3 * 1024 * 1024;
@@ -122,14 +124,18 @@ const FUNDAMENTAL_FIELDS = {
   DilutedEPS: 'eps', OperatingCashFlow: 'operatingCashFlow', CapitalExpenditure: 'capex', FreeCashFlow: 'freeCashFlow',
   StockholdersEquity: 'equity', CashAndCashEquivalents: 'cash', TotalDebt: 'debt', OrdinarySharesNumber: 'shares', DilutedAverageShares: 'dilutedShares',
   MarketCap: 'marketCap', PeRatio: 'pe', ForwardPeRatio: 'forwardPe', PbRatio: 'pb', PsRatio: 'ps', EnterpriseValue: 'ev',
+  // Some non-US issuers only carry these variants; they fill gaps, never override.
+  OperatingRevenue: 'revenueAlt', BasicEPS: 'epsBasic', BasicAverageShares: 'sharesBasic',
 };
-const ANNUAL_TYPES = ['TotalRevenue', 'GrossProfit', 'OperatingIncome', 'NetIncomeCommonStockholders', 'DilutedEPS', 'OperatingCashFlow', 'CapitalExpenditure', 'FreeCashFlow', 'StockholdersEquity', 'CashAndCashEquivalents', 'TotalDebt', 'OrdinarySharesNumber', 'DilutedAverageShares'];
-const QUARTER_TYPES = ['TotalRevenue', 'GrossProfit', 'OperatingIncome', 'NetIncomeCommonStockholders', 'DilutedEPS', 'OperatingCashFlow', 'CapitalExpenditure', 'FreeCashFlow', 'DilutedAverageShares'];
+const FALLBACKS = [['revenue', 'revenueAlt'], ['eps', 'epsBasic'], ['dilutedShares', 'sharesBasic']];
+const MONEY_FIELDS = new Set(['revenue', 'revenueAlt', 'operatingIncome', 'netIncome', 'grossProfit', 'operatingCashFlow']);
+const ANNUAL_TYPES = ['TotalRevenue', 'OperatingRevenue', 'GrossProfit', 'OperatingIncome', 'NetIncomeCommonStockholders', 'DilutedEPS', 'BasicEPS', 'OperatingCashFlow', 'CapitalExpenditure', 'FreeCashFlow', 'StockholdersEquity', 'CashAndCashEquivalents', 'TotalDebt', 'OrdinarySharesNumber', 'DilutedAverageShares', 'BasicAverageShares'];
+const QUARTER_TYPES = ['TotalRevenue', 'OperatingRevenue', 'GrossProfit', 'OperatingIncome', 'NetIncomeCommonStockholders', 'DilutedEPS', 'BasicEPS', 'OperatingCashFlow', 'CapitalExpenditure', 'FreeCashFlow', 'DilutedAverageShares', 'BasicAverageShares'];
 const TRAILING_TYPES = ['MarketCap', 'PeRatio', 'ForwardPeRatio', 'PbRatio', 'PsRatio', 'EnterpriseValue'];
 
 export function fundamentalsRequest(symbol, nowSeconds) {
   const clean = String(symbol || '').trim().toUpperCase();
-  if (!SYMBOL.test(clean) || clean.startsWith('^')) throw new Error('INVALID_SYMBOL');
+  if (!SYMBOL.test(clean) || clean.startsWith('^') || clean.endsWith('=X')) throw new Error('INVALID_SYMBOL');
   const types = [...ANNUAL_TYPES.map(t => 'annual' + t), ...QUARTER_TYPES.map(t => 'quarterly' + t), ...TRAILING_TYPES.map(t => 'trailing' + t)].join(',');
   const end = Math.floor(nowSeconds / 86400) * 86400 + 86400; // day-aligned so the edge cache can share it
   return { symbol: clean, url: `https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/${encodeURIComponent(clean)}?symbol=${encodeURIComponent(clean)}&type=${types}&period1=1420070400&period2=${end}` };
@@ -151,12 +157,14 @@ export function parseFundamentals(payload, symbol) {
       if (!finite(value) || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
       if (field === 'capex') value = Math.abs(value); // reported as a cash outflow (negative)
       if (match[1] === 'trailing') { if (!valuation[field] || date > valuation[field].asOf) valuation[field] = { value, asOf: date }; continue; }
-      if (field === 'revenue' && /^[A-Z]{3}$/.test(point.currencyCode || '')) currency = currency || point.currencyCode;
+      if (MONEY_FIELDS.has(field) && /^[A-Z]{3}$/.test(point.currencyCode || '')) currency = currency || point.currencyCode;
       const book = books[match[1]], entry = book.get(date) || { end: date };
       entry[field] = value; book.set(date, entry);
     }
   }
-  const shape = map => [...map.values()].sort((a, b) => a.end.localeCompare(b.end)).map(row => {
+  const shape = map => [...map.values()].sort((a, b) => a.end.localeCompare(b.end)).map(raw => {
+    const row = { ...raw };
+    for (const [main, alt] of FALLBACKS) { if (!finite(row[main]) && finite(row[alt])) row[main] = row[alt]; delete row[alt]; }
     const margin = key => finite(row[key]) && finite(row.revenue) && row.revenue > 0 ? row[key] / row.revenue * 100 : null;
     const freeCashFlow = finite(row.freeCashFlow) ? row.freeCashFlow : finite(row.operatingCashFlow) && finite(row.capex) ? row.operatingCashFlow - row.capex : null;
     return { ...row, freeCashFlow, grossMargin: margin('grossProfit'), operatingMargin: margin('operatingIncome'), netMargin: margin('netIncome'), derived: [] };
@@ -366,6 +374,20 @@ export function createLensService({ fetcher = globalThis.fetch, clock = () => Da
     return json({ ...value, query: q, source: { provider: 'Yahoo Finance 검색' } }, 200, value.status === 'available' ? 300 : 0);
   }
 
+  const analystService = createAnalystService({ fetcher, clock });
+  async function analysts(request, env, symbol) {
+    if (!TICKER.test(symbol) || symbol.includes('.')) return json({ status: 'unsupported', symbol, reason: '애널리스트 집계는 지금 미국 상장 종목만 연결돼 있어요. 아래 리포트 링크에서 확인해 주세요.' }, 200, 3600);
+    const live = await once('analyst:' + symbol, v => v.status === 'available' ? 900000 : 120000, async () => {
+      try { return await analystService(symbol); } catch { return { status: 'unavailable' }; }
+    });
+    if (live?.status === 'available' && live.consensus) return json({ ...live, dataMode: 'live' }, 200, 600);
+    const bundled = await loadAnalystResearch(request, env, symbol, { clock }).catch(() => null);
+    if (bundled?.status === 'available') return json({ ...bundled, dataMode: 'bundled' }, 200, 600);
+    const pack = (await assetJson(request, env, `/finance/snapshots/${symbol}.json`, 768 * 1024))?.payload?.analystResearch;
+    if (pack) { try { return json({ ...validateAnalystResearch(pack, symbol, clock()), dataMode: 'snapshot', stale: true }, 200, 600); } catch { /* fall through */ } }
+    return json({ status: 'unavailable', symbol, reason: '애널리스트 집계를 지금 읽을 수 없어요. 리포트 링크에서 직접 확인해 주세요.' }, 200);
+  }
+
   async function fundamentals(symbol) {
     let spec;
     try { spec = fundamentalsRequest(symbol, clock() / 1000); }
@@ -465,6 +487,7 @@ export function createLensService({ fetcher = globalThis.fetch, clock = () => Da
     if (parts.length === 3 && parts[1] === 'candles') return candles(request, env, decode(parts[2]), url.searchParams);
     if (parts.length === 3 && parts[1] === 'financials') return financials(request, env, decode(parts[2]));
     if (parts.length === 3 && parts[1] === 'fundamentals') return fundamentals(decode(parts[2]));
+    if (parts.length === 3 && parts[1] === 'analysts') return analysts(request, env, decode(parts[2]));
     if (parts.length === 2 && parts[1] === 'search') return search(url.searchParams, false);
     if (parts.length === 2 && parts[1] === 'news') return search(url.searchParams, true);
     if (parts.length === 2 && parts[1] === 'health') return json({ ok: true, secConfigured: /@/.test(String(env?.SEC_USER_AGENT || '')), at: new Date(clock()).toISOString() });
