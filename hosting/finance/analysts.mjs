@@ -110,7 +110,7 @@ export function createAnalystService({fetcher=fetch,clock=()=>Date.now()}={}) {
     if(pending.has(ticker))return structuredClone(await pending.get(ticker));
     const promise=(async()=>{
       const collectedAt=new Date(clock()).toISOString();
-      const read=async url=>readBounded(await fetcher(url,{method:'GET',redirect:'error',headers:{Accept:'text/html','User-Agent':'BANDAL Finance public research support@bandal.app'},signal:AbortSignal.timeout(10000)}));
+      const read=async url=>readBounded(await fetcher(url,{method:'GET',redirect: 'manual',headers:{Accept:'text/html','User-Agent':'BANDAL Finance public research support@bandal.app'},signal:AbortSignal.timeout(10000)}));
       let base=unavailable(ticker,collectedAt),ratings=[];const failures=[];
       // Independent public pages; no restricted endpoint retries or authentication workarounds.
       const results=await Promise.allSettled([read(`https://finance.yahoo.com/quote/${ticker}/analysis/`).then(html=>parseYahooAnalystHtml(html,ticker,collectedAt)),read(`https://stockanalysis.com/stocks/${ticker.toLowerCase()}/forecast/`).then(html=>parseStockAnalysisRatingsHtml(html,ticker,collectedAt))]);

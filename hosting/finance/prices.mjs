@@ -70,7 +70,7 @@ export function createPriceService({ fetcher = globalThis.fetch, clock = () => D
     const work = (async () => {
       const retrievedAt = new Date(clock()).toISOString(); let value;
       try {
-        const response = await fetcher(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=5y&includePrePost=false&events=div%2Csplits`, { headers: { Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(10000) });
+        const response = await fetcher(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=5y&includePrePost=false&events=div%2Csplits`, { headers: { Accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(10000) });
         value = parsePriceHistory(await boundedJson(response), ticker, retrievedAt);
       } catch {
         value = { status: 'unavailable', ticker, currency: null, points: [], quote: null, retrievedAt, reason: '공개 일별 시세를 현재 읽을 수 없습니다.', source: { provider: 'Yahoo Finance', url: `https://finance.yahoo.com/quote/${ticker}/history/`, retrievedAt } };

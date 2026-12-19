@@ -41,7 +41,7 @@ test('named target opinions never acquire anonymous EPS and same-date exact dupl
   validateAnalystResearch(value,'IREN',now);
 });
 test('on-demand service uses fixed public hosts, no credentials, bounded reads and coalesced cached copies',async()=>{
-  const seen=[];const get=createAnalystService({clock:()=>now,fetcher:async(url,init)=>{seen.push(url);assert.equal(init.redirect,'error');assert.equal(new Headers(init.headers).get('cookie'),null);assert.equal(new Headers(init.headers).get('authorization'),null);return new Response(url.includes('stockanalysis')?namedPage():page());}});
+  const seen=[];const get=createAnalystService({clock:()=>now,fetcher:async(url,init)=>{seen.push(url);assert.equal(init.redirect,'manual');assert.equal(new Headers(init.headers).get('cookie'),null);assert.equal(new Headers(init.headers).get('authorization'),null);return new Response(url.includes('stockanalysis')?namedPage():page());}});
   const [a,b]=await Promise.all([get('IREN'),get('IREN')]);assert.equal(seen.length,2);assert.equal(a.ratings[0].analyst,b.ratings[0].analyst);a.ratings[0].analyst='changed';assert.equal((await get('IREN')).ratings[0].analyst,'Nick Giles');assert.equal(seen.length,2);await assert.rejects(get('../SECRET'));
 });
 test('restricted/oversized public responses are explicit unavailable coverage without authentication retries',async()=>{

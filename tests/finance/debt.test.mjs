@@ -82,7 +82,7 @@ test('invalid numeric units and invalid maturity text do not invent terms', () =
 
 test('source failures are covered explicitly and unsafe filing URLs are never fetched', async () => {
   let calls = 0;
-  const service = createDebtService({ clock: () => now, fetcher: async (target, init) => { calls++; assert.equal(target, url); assert.equal(init.redirect, 'error'); assert.ok(init.signal); assert.equal(init.headers.Authorization, undefined); return new Response('denied', { status: 403 }); } });
+  const service = createDebtService({ clock: () => now, fetcher: async (target, init) => { calls++; assert.equal(target, url); assert.equal(init.redirect, 'manual'); assert.ok(init.signal); assert.equal(init.headers.Authorization, undefined); return new Response('denied', { status: 403 }); } });
   const reports = [{ type: '10-Q', url: 'https://evil.example/collect', date: source.filedAt, periodEnd: source.periodEnd }, { type: '10-Q', url, date: source.filedAt, periodEnd: source.periodEnd }];
   const result = await service.get('TEST', { cik, reports, facts: facts({ LongTermDebt: [fact(100)] }) });
   assert.equal(calls, 1);

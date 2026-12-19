@@ -216,7 +216,7 @@ export function createDebtService({ fetcher = fetch, clock = () => Date.now() } 
         if (allowNetwork) for (const report of chosen) {
           try {
             const ua = typeof userAgent === 'string' && userAgent.includes('@') && !/[\r\n]/.test(userAgent) ? userAgent : 'BANDAL Finance support@bandal.app';
-            const response = await fetcher(report.url, { headers: { Accept: 'text/html', 'User-Agent': ua }, redirect: 'error', signal: deadline });
+            const response = await fetcher(report.url, { headers: { Accept: 'text/html', 'User-Agent': ua }, redirect: 'manual', signal: deadline });
             outcomes.push(extractDebtFiling(await boundedText(response, MAX_FILING), { cik, url: report.url, filedAt: report.date, periodEnd: report.periodEnd, retrievedAt: asOf }));
           } catch (error) { outcomes.push({ status: 'fetch-failed', source: { provider: 'SEC EDGAR', url: report.url, filed: report.date, end: report.periodEnd, retrievedAt: asOf }, error: String(error?.message || 'DEBT_SOURCE_FAILED').slice(0, 100), instruments: [] }); }
         }

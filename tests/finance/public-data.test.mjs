@@ -64,7 +64,7 @@ test('future actual market or reported-quarter timestamps cannot become observat
 });
 test('service fetches only fixed public destinations, coalesces requests and caches normalized results', async () => {
   let calls = 0;
-  const service = createPublicDataService({ clock: () => Date.parse(collected), fetcher: async (url, init) => { calls++; assert.equal(url, 'https://finance.yahoo.com/quote/IREN/key-statistics/'); assert.equal(init.redirect, 'error'); assert.equal(new Headers(init.headers).get('cookie'), null); return new Response(page(modules())); } });
+  const service = createPublicDataService({ clock: () => Date.parse(collected), fetcher: async (url, init) => { calls++; assert.equal(url, 'https://finance.yahoo.com/quote/IREN/key-statistics/'); assert.equal(init.redirect, 'manual'); assert.equal(new Headers(init.headers).get('cookie'), null); return new Response(page(modules())); } });
   const [a, b] = await Promise.all([service('IREN'), service('IREN')]); assert.equal(a.price, b.price); await service('IREN'); assert.equal(calls, 1);
   await assert.rejects(service('https://evil.example')); await assert.rejects(service('../SECRET'));
 });
@@ -102,7 +102,7 @@ test('profile parser reads published industry, business, website and officer con
 test('logo proxy permits only bounded Yahoo company raster assets and validates MIME and magic', async () => {
   for (const value of ['https://s.yimg.com@evil.example/logo.png','http://s.yimg.com/lg/logos/US0378331005/light/2e23b039.png','https://s.yimg.com/lg/logos/US0378331005/light/2e23b039.svg','https://s.yimg.com/lo/mysterio/api/'+ 'a'.repeat(64) + '/finance/resizefill_w50_h50/https://evil.example/a.png', actualLogo+'?url=https://evil.example']) assert.equal(safeYahooLogoUrl(value),null,value);
   const png=Uint8Array.from([137,80,78,71,13,10,26,10,1,2,3]);
-  const found=await fetchPublicCompanyLogo(actualLogo,{fetcher:async(url,init)=>{assert.equal(url,actualLogo); assert.equal(init.redirect,'error'); assert.equal(new Headers(init.headers).get('cookie'),null); return new Response(png,{headers:{'Content-Type':'image/png'}});}});
+  const found=await fetchPublicCompanyLogo(actualLogo,{fetcher:async(url,init)=>{assert.equal(url,actualLogo); assert.equal(init.redirect,'manual'); assert.equal(new Headers(init.headers).get('cookie'),null); return new Response(png,{headers:{'Content-Type':'image/png'}});}});
   assert.equal(found.extension,'png'); assert.deepEqual(found.bytes,png);
   await assert.rejects(fetchPublicCompanyLogo('https://evil.example/logo.png'),/INVALID_PUBLIC_LOGO_URL/);
   await assert.rejects(fetchPublicCompanyLogo(actualLogo,{fetcher:async()=>new Response('<svg/>',{headers:{'Content-Type':'image/svg+xml'}})}),/TYPE/);
@@ -111,7 +111,7 @@ test('logo proxy permits only bounded Yahoo company raster assets and validates 
 });
 test('separate public profile service coalesces, bounds and caches exact ticker requests', async () => {
   let calls=0;const fixture=modules(); fixture.assetProfile={industry:'Data Centers'};
-  const get=createProfileService({clock:()=>Date.parse(collected),fetcher:async(url,init)=>{calls++;assert.equal(url,'https://finance.yahoo.com/quote/IREN/profile/');assert.equal(init.redirect,'error');return new Response(page(fixture));}});
+  const get=createProfileService({clock:()=>Date.parse(collected),fetcher:async(url,init)=>{calls++;assert.equal(url,'https://finance.yahoo.com/quote/IREN/profile/');assert.equal(init.redirect,'manual');return new Response(page(fixture));}});
   const [a,b]=await Promise.all([get('IREN'),get.get('IREN')]); assert.equal(a.profile.industry,b.profile.industry); await get('IREN');assert.equal(calls,1);
   await assert.rejects(get('../SECRET'),/TICKER/);
 });

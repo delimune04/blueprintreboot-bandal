@@ -178,7 +178,7 @@ export function parseYahooChart(payload, ticker, retrievedAt = new Date().toISOS
 export function createPublicDataService({ fetcher = globalThis.fetch, clock = () => Date.now() } = {}) {
   const cache = new Map(), pending = new Map();
   async function request(url, max) {
-    const response = await fetcher(url, { headers: { Accept: 'text/html,application/json' }, redirect: 'error', signal: AbortSignal.timeout(10000) });
+    const response = await fetcher(url, { headers: { Accept: 'text/html,application/json' }, redirect: 'manual', signal: AbortSignal.timeout(10000) });
     if (!response.ok) { await response.body?.cancel(); throw new Error('PUBLIC_PROVIDER_UNAVAILABLE'); }
     if (Number(response.headers.get('Content-Length')) > max) { await response.body?.cancel(); throw new Error('PUBLIC_RESPONSE_TOO_LARGE'); }
     const reader = response.body?.getReader(); if (!reader) throw new Error('PUBLIC_EMPTY_RESPONSE');
@@ -228,7 +228,7 @@ export function createProfileService({ fetcher = globalThis.fetch, clock = () =>
     const work = (async () => {
       const retrievedAt = new Date(clock()).toISOString(); let value;
       try {
-        const response = await fetcher(`https://finance.yahoo.com/quote/${ticker}/profile/`, { headers: { Accept: 'text/html' }, redirect: 'error', signal: AbortSignal.timeout(10000) });
+        const response = await fetcher(`https://finance.yahoo.com/quote/${ticker}/profile/`, { headers: { Accept: 'text/html' }, redirect: 'manual', signal: AbortSignal.timeout(10000) });
         value = parseYahooCompanyProfileHtml(new TextDecoder().decode(await boundedPublicBody(response, MAX_HTML)), ticker, retrievedAt);
       } catch { value = { status: 'unavailable', ticker, profile: null, logo: null, retrievedAt, reason: '공개 기업 프로필을 현재 읽을 수 없습니다.', source: { provider: 'Yahoo Finance', url: `https://finance.yahoo.com/quote/${ticker}/profile/`, retrievedAt } }; }
       if (cache.size >= 24) cache.delete(cache.keys().next().value);
@@ -243,7 +243,7 @@ export const fetchPublicCompanyProfile = createProfileService();
 export async function fetchPublicCompanyLogo(value, { fetcher = globalThis.fetch } = {}) {
   const url = safeYahooLogoUrl(typeof value === 'string' ? value : value?.url);
   if (!url) throw new Error('INVALID_PUBLIC_LOGO_URL');
-  const response = await fetcher(url, { headers: { Accept: 'image/png,image/webp,image/jpeg,image/avif' }, redirect: 'error', signal: AbortSignal.timeout(10000) });
+  const response = await fetcher(url, { headers: { Accept: 'image/png,image/webp,image/jpeg,image/avif' }, redirect: 'manual', signal: AbortSignal.timeout(10000) });
   const type = (response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
   const extensions = { 'image/png': 'png', 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/avif': 'avif' };
   if (!extensions[type]) { await response.body?.cancel(); throw new Error('INVALID_PUBLIC_LOGO_TYPE'); }

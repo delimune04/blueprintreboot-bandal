@@ -327,7 +327,7 @@ export function createResearchService({ fetcher = globalThis.fetch, clock = () =
       target.search = new URLSearchParams({ function: functionName, symbol: ticker, apikey: key }).toString();
       const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 8000);
       try {
-        const response = await fetcher(target.toString(), { headers: { Accept: 'application/json' }, redirect: 'error', signal: controller.signal });
+        const response = await fetcher(target.toString(), { headers: { Accept: 'application/json' }, redirect: 'manual', signal: controller.signal });
         if (!response.ok) { await response.body?.cancel(); throw new Error('MARKET_PROVIDER_UNAVAILABLE'); }
         if (Number(response.headers.get('Content-Length')) > 524288) { await response.body?.cancel(); throw new Error('MARKET_RESPONSE_TOO_LARGE'); }
         const reader = response.body?.getReader(); if (!reader) throw new Error('MARKET_EMPTY_RESPONSE');
@@ -368,7 +368,7 @@ export function createResearchService({ fetcher = globalThis.fetch, clock = () =
       if (wait) await new Promise(resolve => setTimeout(resolve, wait));
       const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 12000);
       try {
-        const response = await fetcher(url, { headers: { 'User-Agent': ua, Accept: 'application/json', 'Accept-Encoding': 'gzip, deflate' }, redirect: 'error', signal: controller.signal, cf: { cacheTtl: Math.floor(ttl / 1000), cacheEverything: true } });
+        const response = await fetcher(url, { headers: { 'User-Agent': ua, Accept: 'application/json', 'Accept-Encoding': 'gzip, deflate' }, redirect: 'manual', signal: controller.signal, cf: { cacheTtl: Math.floor(ttl / 1000), cacheEverything: true } });
         if (!response.ok) { await response.body?.cancel(); throw new Error(response.status === 403 || response.status === 429 ? 'SEC_RATE_OR_ACCESS_LIMIT' : 'SEC_PROVIDER_UNAVAILABLE'); }
         if (Number(response.headers.get('Content-Length')) > MAX_BYTES) { await response.body?.cancel(); throw new Error('SEC_RESPONSE_TOO_LARGE'); }
         const reader = response.body?.getReader();

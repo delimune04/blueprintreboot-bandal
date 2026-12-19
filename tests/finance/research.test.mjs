@@ -115,7 +115,7 @@ test('search and facts use fixed SEC destinations, declared user agent, caching 
   const count = p.calls.length;
   await handle(request('companies/NVDA?url=https://evil.example'), env, 'companies/NVDA');
   assert.equal(p.calls.length, count);
-  for (const call of p.calls) { assert.match(call.url, /^https:\/\/(?:www\.)?(?:sec\.gov|data\.sec\.gov|finance\.yahoo\.com|query1\.finance\.yahoo\.com|stockanalysis\.com)\//); if(call.url.includes('sec.gov'))assert.equal(call.options.headers['User-Agent'], env.SEC_USER_AGENT); assert.equal(call.options.redirect, 'error'); }
+  for (const call of p.calls) { assert.match(call.url, /^https:\/\/(?:www\.)?(?:sec\.gov|data\.sec\.gov|finance\.yahoo\.com|query1\.finance\.yahoo\.com|stockanalysis\.com)\//); if(call.url.includes('sec.gov'))assert.equal(call.options.headers['User-Agent'], env.SEC_USER_AGENT); assert.equal(call.options.redirect, 'manual'); }
   assert(company.sources[0].retrievedAt);
 });
 test('missing operator identity and provider outages return official links and no fabricated financial numbers', async () => {

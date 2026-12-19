@@ -115,6 +115,57 @@ export function parseSearch(payload, { news = false } = {}) {
   return { quotes, news: stories };
 }
 
+// ---------- Yahoo public fundamentals (non-SEC issuers: KRX, TWSE, TSE …) ----------
+
+const FUNDAMENTAL_FIELDS = {
+  TotalRevenue: 'revenue', GrossProfit: 'grossProfit', OperatingIncome: 'operatingIncome', NetIncomeCommonStockholders: 'netIncome',
+  DilutedEPS: 'eps', OperatingCashFlow: 'operatingCashFlow', CapitalExpenditure: 'capex', FreeCashFlow: 'freeCashFlow',
+  StockholdersEquity: 'equity', CashAndCashEquivalents: 'cash', TotalDebt: 'debt', OrdinarySharesNumber: 'shares', DilutedAverageShares: 'dilutedShares',
+  MarketCap: 'marketCap', PeRatio: 'pe', ForwardPeRatio: 'forwardPe', PbRatio: 'pb', PsRatio: 'ps', EnterpriseValue: 'ev',
+};
+const ANNUAL_TYPES = ['TotalRevenue', 'GrossProfit', 'OperatingIncome', 'NetIncomeCommonStockholders', 'DilutedEPS', 'OperatingCashFlow', 'CapitalExpenditure', 'FreeCashFlow', 'StockholdersEquity', 'CashAndCashEquivalents', 'TotalDebt', 'OrdinarySharesNumber', 'DilutedAverageShares'];
+const QUARTER_TYPES = ['TotalRevenue', 'GrossProfit', 'OperatingIncome', 'NetIncomeCommonStockholders', 'DilutedEPS', 'OperatingCashFlow', 'CapitalExpenditure', 'FreeCashFlow', 'DilutedAverageShares'];
+const TRAILING_TYPES = ['MarketCap', 'PeRatio', 'ForwardPeRatio', 'PbRatio', 'PsRatio', 'EnterpriseValue'];
+
+export function fundamentalsRequest(symbol, nowSeconds) {
+  const clean = String(symbol || '').trim().toUpperCase();
+  if (!SYMBOL.test(clean) || clean.startsWith('^')) throw new Error('INVALID_SYMBOL');
+  const types = [...ANNUAL_TYPES.map(t => 'annual' + t), ...QUARTER_TYPES.map(t => 'quarterly' + t), ...TRAILING_TYPES.map(t => 'trailing' + t)].join(',');
+  const end = Math.floor(nowSeconds / 86400) * 86400 + 86400; // day-aligned so the edge cache can share it
+  return { symbol: clean, url: `https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/${encodeURIComponent(clean)}?symbol=${encodeURIComponent(clean)}&type=${types}&period1=1420070400&period2=${end}` };
+}
+
+export function parseFundamentals(payload, symbol) {
+  const rows = payload?.timeseries?.result;
+  if (!Array.isArray(rows) || payload?.timeseries?.error) throw new Error('INVALID_FUNDAMENTALS');
+  const books = { annual: new Map(), quarterly: new Map() }, valuation = {};
+  let currency = null;
+  for (const row of rows.slice(0, 80)) {
+    const type = Array.isArray(row?.meta?.type) ? row.meta.type[0] : null;
+    const owner = Array.isArray(row?.meta?.symbol) ? String(row.meta.symbol[0] || '').toUpperCase() : symbol;
+    const match = typeof type === 'string' ? /^(annual|quarterly|trailing)([A-Za-z]+)$/.exec(type) : null;
+    if (!match || owner !== symbol || !FUNDAMENTAL_FIELDS[match[2]]) continue;
+    const field = FUNDAMENTAL_FIELDS[match[2]];
+    for (const point of (Array.isArray(row[type]) ? row[type] : []).slice(0, 80)) {
+      let value = point?.reportedValue?.raw; const date = point?.asOfDate;
+      if (!finite(value) || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+      if (field === 'capex') value = Math.abs(value); // reported as a cash outflow (negative)
+      if (match[1] === 'trailing') { if (!valuation[field] || date > valuation[field].asOf) valuation[field] = { value, asOf: date }; continue; }
+      if (field === 'revenue' && /^[A-Z]{3}$/.test(point.currencyCode || '')) currency = currency || point.currencyCode;
+      const book = books[match[1]], entry = book.get(date) || { end: date };
+      entry[field] = value; book.set(date, entry);
+    }
+  }
+  const shape = map => [...map.values()].sort((a, b) => a.end.localeCompare(b.end)).map(row => {
+    const margin = key => finite(row[key]) && finite(row.revenue) && row.revenue > 0 ? row[key] / row.revenue * 100 : null;
+    const freeCashFlow = finite(row.freeCashFlow) ? row.freeCashFlow : finite(row.operatingCashFlow) && finite(row.capex) ? row.operatingCashFlow - row.capex : null;
+    return { ...row, freeCashFlow, grossMargin: margin('grossProfit'), operatingMargin: margin('operatingIncome'), netMargin: margin('netIncome'), derived: [] };
+  });
+  const annual = shape(books.annual).slice(-12), quarters = shape(books.quarterly).slice(-12);
+  if (!annual.length && !quarters.length && !Object.keys(valuation).length) throw new Error('EMPTY_FUNDAMENTALS');
+  return { annual, quarters, valuation, currency };
+}
+
 // ---------- SEC financial series ----------
 
 export const CONCEPTS = {
@@ -125,15 +176,27 @@ export const CONCEPTS = {
   eps: [['us-gaap', 'EarningsPerShareDiluted'], ['ifrs-full', 'DilutedEarningsLossPerShare']],
   operatingCashFlow: [['us-gaap', 'NetCashProvidedByUsedInOperatingActivities'], ['ifrs-full', 'CashFlowsFromUsedInOperatingActivities']],
   capex: [['us-gaap', 'PaymentsToAcquirePropertyPlantAndEquipment'], ['ifrs-full', 'PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities']],
+  dilutedShares: [['us-gaap', 'WeightedAverageNumberOfDilutedSharesOutstanding'], ['ifrs-full', 'AdjustedWeightedAverageShares']],
+};
+// Share counts are averages, not flows: a fourth quarter is never derived by subtraction.
+const NO_DERIVE = new Set(['eps', 'dilutedShares']);
+export const INSTANTS = {
+  equity: [['us-gaap', 'StockholdersEquity'], ['ifrs-full', 'EquityAttributableToOwnersOfParent']],
+  cash: [['us-gaap', 'CashAndCashEquivalentsAtCarryingValue'], ['ifrs-full', 'CashAndCashEquivalents']],
 };
 const FORMS = /^(?:10-K|10-Q|20-F|40-F)(?:\/A)?$/;
 const days = (start, end) => (Date.parse(end) - Date.parse(start)) / DAY;
 const near = (a, b, tolerance = 6) => Math.abs(days(a, b)) <= tolerance;
 
 // One concept → deduplicated duration facts (latest filing wins for restatements).
-export function conceptFacts(concept, perShare = false) {
+function pickUnit(units, kind) {
+  if (kind === 'perShare') return Object.keys(units).find(name => /\/shares$/.test(name));
+  if (kind === 'shares') return Object.keys(units).find(name => name === 'shares');
+  return units.USD ? 'USD' : Object.keys(units).find(name => /^[A-Z]{3}$/.test(name));
+}
+export function conceptFacts(concept, kind = 'money') {
   const units = concept?.units && typeof concept.units === 'object' ? concept.units : {};
-  const unitName = perShare ? Object.keys(units).find(name => /\/shares$/.test(name)) : (units.USD ? 'USD' : Object.keys(units).find(name => /^[A-Z]{3}$/.test(name)));
+  const unitName = pickUnit(units, kind === true ? 'perShare' : kind);
   if (!unitName || !Array.isArray(units[unitName])) return { unit: null, facts: [] };
   const byPeriod = new Map();
   for (const fact of units[unitName].slice(0, 20000)) {
@@ -146,15 +209,28 @@ export function conceptFacts(concept, perShare = false) {
   return { unit: unitName, facts: [...byPeriod.values()] };
 }
 
+// Balance-sheet style facts have only an end date. The latest period end (then latest filing) wins.
+export function latestInstant(concept, kind = 'money') {
+  const units = concept?.units && typeof concept.units === 'object' ? concept.units : {};
+  const unitName = pickUnit(units, kind);
+  if (!unitName || !Array.isArray(units[unitName])) return null;
+  let best = null;
+  for (const fact of units[unitName].slice(0, 20000)) {
+    if (!finite(fact?.val) || typeof fact.end !== 'string' || fact.start || !FORMS.test(fact.form || '')) continue;
+    if (!best || fact.end > best.end || (fact.end === best.end && String(fact.filed || '') > String(best.filed || ''))) best = { end: fact.end, value: fact.val, filed: fact.filed || null, form: fact.form, unit: unitName };
+  }
+  return best;
+}
+
 // Quarterly values, with Q4 = fiscal year − nine-month YTD (or − Q1..Q3) when
 // only the annual figure is filed. Derived rows are flagged.
-export function seriesFromFacts(facts) {
+export function seriesFromFacts(facts, { derive = true } = {}) {
   const quarters = new Map(), annual = [];
   for (const fact of facts) {
     if (fact.length >= 80 && fact.length <= 100) quarters.set(fact.end, { ...fact, derived: false });
     else if (fact.length >= 350 && fact.length <= 380) annual.push(fact);
   }
-  for (const year of annual) {
+  if (derive) for (const year of annual) {
     if ([...quarters.keys()].some(end => near(end, year.end))) continue;
     const ytd = facts.find(f => f.length >= 255 && f.length <= 290 && near(f.start, year.start) && days(f.end, year.end) >= 80 && days(f.end, year.end) <= 100);
     let value = null, start = null;
@@ -234,7 +310,7 @@ export function createLensService({ fetcher = globalThis.fetch, clock = () => Da
     try { return await job; } finally { pending.delete(key); }
   };
   const yahoo = (url, max) => fetcher(url, {
-    headers: { Accept: 'application/json', 'User-Agent': YAHOO_UA }, redirect: 'error', signal: AbortSignal.timeout(10000),
+    headers: { Accept: 'application/json', 'User-Agent': YAHOO_UA }, redirect: 'manual', signal: AbortSignal.timeout(10000),
     cf: { cacheTtlByStatus: { '200-299': 300, '300-599': 0 } },
   }).then(response => readBounded(response, max));
 
@@ -290,13 +366,29 @@ export function createLensService({ fetcher = globalThis.fetch, clock = () => Da
     return json({ ...value, query: q, source: { provider: 'Yahoo Finance 검색' } }, 200, value.status === 'available' ? 300 : 0);
   }
 
+  async function fundamentals(symbol) {
+    let spec;
+    try { spec = fundamentalsRequest(symbol, clock() / 1000); }
+    catch { return json({ error: '종목코드를 확인해 주세요.' }, 422); }
+    const retrievedAt = new Date(clock()).toISOString();
+    const value = await once('fund:' + spec.symbol, v => v.status === 'available' ? 6 * 3600000 : 300000, async () => {
+      try {
+        const parsed = parseFundamentals(await yahoo(spec.url, MAX_SEARCH_BYTES * 4), spec.symbol);
+        return { status: 'available', symbol: spec.symbol, ...parsed, retrievedAt,
+          source: { provider: 'Yahoo Finance 재무 시계열', url: `https://finance.yahoo.com/quote/${encodeURIComponent(spec.symbol)}/financials/`, basis: '제공자 정규화 재무(연간·분기) · 기업 원문 공시와 다를 수 있음', retrievedAt } };
+      } catch (error) { return { status: 'unavailable', symbol: spec.symbol, code: String(error.message || 'UNAVAILABLE').slice(0, 40), retrievedAt }; }
+    });
+    if (value.status === 'available') return json(value, 200, 3600);
+    return json({ ...value, reason: '공개 재무 시계열을 지금 읽을 수 없어요. 값을 추정해서 채우지 않았어요.' }, 200);
+  }
+
   async function secConcept(env, cik, taxonomy, tag) {
     const ua = String(env?.SEC_USER_AGENT || '').trim();
     if (!/^[^\r\n]{8,200}$/.test(ua) || !ua.includes('@')) return { failed: 'SEC_USER_AGENT_NOT_CONFIGURED' };
     const url = `https://data.sec.gov/api/xbrl/companyconcept/CIK${cik}/${taxonomy}/${tag}.json`;
     return once('sec:' + url, 6 * 3600000, async () => {
       try {
-        const response = await fetcher(url, { headers: { 'User-Agent': ua, Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(12000), cf: { cacheTtlByStatus: { '200-299': 21600, '404': 3600, '300-599': 0 } } });
+        const response = await fetcher(url, { headers: { 'User-Agent': ua, Accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(12000), cf: { cacheTtlByStatus: { '200-299': 21600, '404': 3600, '300-599': 0 } } });
         if (response.status === 404) { await response.body?.cancel(); return null; }
         const value = await readBounded(response, MAX_CONCEPT_BYTES);
         return String(value?.cik ?? '').replace(/^0+/, '') === String(Number(cik)) ? value : null;
@@ -326,17 +418,24 @@ export function createLensService({ fetcher = globalThis.fetch, clock = () => Da
           const concept = await secConcept(env, identity.cik, taxonomy, tag);
           if (concept?.failed) { failures.push(concept.failed); if (/USER_AGENT|_403|_429/.test(concept.failed)) break; continue; }
           if (!concept) continue;
-          const { unit, facts } = conceptFacts(concept, metric === 'eps');
+          const { unit, facts } = conceptFacts(concept, metric === 'eps' ? 'perShare' : metric === 'dilutedShares' ? 'shares' : 'money');
           if (!facts.length) continue;
-          series.push({ unit, tag: `${taxonomy}:${tag}`, ...seriesFromFacts(facts) });
+          series.push({ unit, tag: `${taxonomy}:${tag}`, ...seriesFromFacts(facts, { derive: !NO_DERIVE.has(metric) }) });
         }
         if (series.length) { out[metric] = { unit: series[0].unit, ...mergeSeries(series) }; tags[metric] = series.map(s => s.tag); }
       }));
       if (!out.revenue && !out.netIncome) return { status: 'unavailable', code: failures[0] || 'NO_SEC_SERIES' };
+      // Balance-sheet instants run after the flow reads so SEC never sees a burst above its guidance.
+      const balance = {};
+      for (const [key, candidates] of Object.entries(INSTANTS)) for (const [taxonomy, tag] of candidates) {
+        const concept = await secConcept(env, identity.cik, taxonomy, tag);
+        const latest = concept && !concept.failed ? latestInstant(concept) : null;
+        if (latest) { balance[key] = latest; break; }
+      }
       const { quarters, annual } = assembleFinancials(out);
       return {
         status: 'available', symbol, name: identity.name, currency: out.revenue?.unit || out.netIncome?.unit || null,
-        quarters, annual, tags, retrievedAt,
+        quarters, annual, balance, tags, retrievedAt,
         source: { provider: 'SEC EDGAR companyconcept', url: `https://www.sec.gov/edgar/browse/?CIK=${Number(identity.cik)}`, basis: '10-K·10-Q 원문 XBRL · 같은 기간 최신 제출본 우선 · 4분기는 연간−3분기 누적 차감(표시됨)', retrievedAt },
       };
     });
@@ -365,6 +464,7 @@ export function createLensService({ fetcher = globalThis.fetch, clock = () => Da
     const decode = value => { try { return decodeURIComponent(value || '').trim().toUpperCase(); } catch { return ''; } };
     if (parts.length === 3 && parts[1] === 'candles') return candles(request, env, decode(parts[2]), url.searchParams);
     if (parts.length === 3 && parts[1] === 'financials') return financials(request, env, decode(parts[2]));
+    if (parts.length === 3 && parts[1] === 'fundamentals') return fundamentals(decode(parts[2]));
     if (parts.length === 2 && parts[1] === 'search') return search(url.searchParams, false);
     if (parts.length === 2 && parts[1] === 'news') return search(url.searchParams, true);
     if (parts.length === 2 && parts[1] === 'health') return json({ ok: true, secConfigured: /@/.test(String(env?.SEC_USER_AGENT || '')), at: new Date(clock()).toISOString() });

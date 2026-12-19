@@ -27,7 +27,7 @@ test('future or missing candles and duplicate dates are gaps, never invented zer
   const found=parsePriceHistory(p,'AAPL',collected);assert.deepEqual(found.points.map(x=>x.close),[25]);
 });
 test('stock service uses only fixed public chart destination and caches/coalesces requests',async()=>{
-  let calls=0;const get=createPriceService({clock:()=>Date.parse(collected),fetcher:async(url,init)=>{calls++;assert.equal(url,'https://query1.finance.yahoo.com/v8/finance/chart/AAPL?interval=1d&range=5y&includePrePost=false&events=div%2Csplits');assert.equal(init.redirect,'error');assert.equal(new Headers(init.headers).get('cookie'),null);return Response.json(fixture());}});
+  let calls=0;const get=createPriceService({clock:()=>Date.parse(collected),fetcher:async(url,init)=>{calls++;assert.equal(url,'https://query1.finance.yahoo.com/v8/finance/chart/AAPL?interval=1d&range=5y&includePrePost=false&events=div%2Csplits');assert.equal(init.redirect,'manual');assert.equal(new Headers(init.headers).get('cookie'),null);return Response.json(fixture());}});
   const [a,b]=await Promise.all([get('AAPL'),get.get('AAPL')]);assert.equal(a.points.length,b.points.length);await get('AAPL');assert.equal(calls,1);await assert.rejects(get('https://evil.example'),/TICKER/);
 });
 test('network failure, malformed and oversized source data are explicit unavailable states',async()=>{

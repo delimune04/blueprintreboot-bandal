@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chartRequest, parseCandles, parseSearch, conceptFacts, seriesFromFacts, assembleFinancials, createLensService } from '../../hosting/finance/lens.mjs';
 import { handleFinanceApi } from '../../hosting/finance/api.mjs';
+import { createPriceService } from '../../hosting/finance/prices.mjs';
 
 const retrievedAt = '2026-12-18T23:00:00.000Z';
 // 2026-12-14..18 market opens (14:30Z) — New York calendar days.
@@ -100,7 +101,7 @@ test('candles: fixed Yahoo destination with a declared client, no cookies, cache
     calls++;
     assert.equal(url, 'https://query1.finance.yahoo.com/v8/finance/chart/AAPL?range=5y&interval=1d&includePrePost=false&events=div%2Csplits');
     assert.match(init.headers['User-Agent'], /BANDAL-Finance\/1\.0; \+https:\/\/bandal\.app/);
-    assert.equal(init.headers.Cookie, undefined); assert.equal(init.redirect, 'error');
+    assert.equal(init.headers.Cookie, undefined); assert.equal(init.redirect, 'manual');
     return Response.json(chart());
   } });
   const req = new Request('https://bandal.app/finance/api/lens/candles/AAPL');
@@ -157,4 +158,52 @@ test('lens routes are public GETs inside the Finance API; writes are refused', a
   assert.equal(bad.status, 404);
   const post = await handleFinanceApi(new Request('https://bandal.app/finance/api/lens/health', { method: 'POST', headers: { origin: 'https://bandal.app', 'content-type': 'application/json' }, body: '{}' }), {});
   assert.notEqual(post.status, 200);
+});
+
+// Cloudflare's workerd rejects fetch(..., { redirect: 'error' }) outright; the old mode made every
+// live read fail on the new host. 'manual' plus the existing !response.ok checks never follows a redirect.
+function workerdFetch(respond) {
+  return async (url, init = {}) => {
+    if (init.redirect !== undefined && !['follow', 'manual'].includes(init.redirect)) throw new TypeError('Invalid redirect value, must be one of "follow" or "manual"');
+    return respond(url, init);
+  };
+}
+test('live readers use a redirect mode Workers accepts, and a redirect is still a failure', async () => {
+  const clock = () => Date.parse(retrievedAt);
+  const lens = createLensService({ clock, fetcher: workerdFetch(() => Response.json(chart())) });
+  assert.equal((await (await lens(new Request('https://bandal.app/x'), {}, 'lens/candles/AAPL')).json()).status, 'available');
+  const prices = createPriceService({ clock, fetcher: workerdFetch(() => Response.json(chart())) });
+  assert.equal((await prices('AAPL')).status, 'available');
+  const moved = () => new Response(null, { status: 302, headers: { Location: 'https://evil.example/' } });
+  assert.equal((await (await createLensService({ clock, fetcher: workerdFetch(moved) })(new Request('https://bandal.app/x'), {}, 'lens/candles/MSFT')).json()).status, 'unavailable');
+  assert.equal((await createPriceService({ clock, fetcher: workerdFetch(moved) })('MSFT')).status, 'unavailable');
+});
+
+test('Yahoo fundamentals keep reporting currency, flip capex sign and reject other symbols', async () => {
+  const { parseFundamentals, fundamentalsRequest } = await import('../../hosting/finance/lens.mjs');
+  const point = (date, raw, currencyCode = 'KRW') => ({ asOfDate: date, periodType: '12M', currencyCode, reportedValue: { raw } });
+  const payload = { timeseries: { error: null, result: [
+    { meta: { symbol: ['005930.KS'], type: ['annualTotalRevenue'] }, annualTotalRevenue: [point('2024-12-31', 300.9e12), point('2025-12-31', 333.6e12)] },
+    { meta: { symbol: ['005930.KS'], type: ['annualOperatingIncome'] }, annualOperatingIncome: [point('2025-12-31', 43.6e12)] },
+    { meta: { symbol: ['005930.KS'], type: ['annualCapitalExpenditure'] }, annualCapitalExpenditure: [point('2025-12-31', -50e12)] },
+    { meta: { symbol: ['005930.KS'], type: ['annualOperatingCashFlow'] }, annualOperatingCashFlow: [point('2025-12-31', 80e12)] },
+    { meta: { symbol: ['005930.KS'], type: ['trailingPeRatio'] }, trailingPeRatio: [{ asOfDate: '2026-12-18', reportedValue: { raw: 18.2 } }] },
+    { meta: { symbol: ['000660.KS'], type: ['annualTotalRevenue'] }, annualTotalRevenue: [point('2025-12-31', 1)] },
+  ] } };
+  const found = parseFundamentals(payload, '005930.KS');
+  assert.equal(found.currency, 'KRW'); assert.equal(found.annual.length, 2);
+  const y25 = found.annual.at(-1);
+  assert.equal(y25.capex, 50e12); assert.equal(y25.freeCashFlow, 30e12); assert.ok(Math.abs(y25.operatingMargin - 43.6 / 333.6 * 100) < 1e-9);
+  assert.equal(found.valuation.pe.value, 18.2);
+  assert.throws(() => fundamentalsRequest('^KS11', 0), /SYMBOL/);
+  assert.match(fundamentalsRequest('2330.tw', 1797600000).url, /^https:\/\/query2\.finance\.yahoo\.com\/ws\/fundamentals-timeseries\/v1\/finance\/timeseries\/2330\.TW\?symbol=2330\.TW&type=annualTotalRevenue,/);
+});
+
+test('SEC instants pick the latest balance-sheet value; share averages are never derived for Q4', async () => {
+  const { latestInstant, seriesFromFacts } = await import('../../hosting/finance/lens.mjs');
+  const found = latestInstant({ units: { USD: [{ end: '2025-06-28', val: 5, form: '10-Q', filed: '2025-08-01' }, { end: '2025-09-27', val: 7, form: '10-K', filed: '2025-10-31' }, { start: '2024-09-29', end: '2025-09-27', val: 99, form: '10-K' }] } });
+  assert.deepEqual([found.end, found.value], ['2025-09-27', 7]);
+  const facts = [{ start: '2024-09-29', end: '2025-09-27', value: 100, length: 363 }, { start: '2024-09-29', end: '2025-06-28', value: 75, length: 272 }];
+  assert.equal(seriesFromFacts(facts, { derive: false }).quarters.length, 0);
+  assert.equal(seriesFromFacts(facts).quarters[0].value, 25);
 });
