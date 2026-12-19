@@ -81,10 +81,14 @@ function mixBar(mix) {
   const total = mix.items.reduce((s, i) => s + i.share, 0) || 100;
   const bar = h('div', { class: 'mix-bar', role: 'img', 'aria-label': `${mix.title}: ${mix.items.map(i => `${i.label} ${i.share}%`).join(', ')}` });
   const keys = h('ul', { class: 'mix-keys' });
+  // one decimal rule per bar, so 2.0% sits next to 3.8% and 147.1조 keeps its decimal
+  const shareDigits = mix.items.some(i => i.share % 1) ? 1 : 0;
+  const valueDigits = mix.items.some(i => i.value % 1) ? 1 : 0, fine = /^조/.test(mix.unit || '');
+  const valueText = v => num(v, v >= 1000 || (v >= 100 && !fine) ? 0 : valueDigits);
   mix.items.forEach((item, i) => {
     const seg = h('span', { class: 'mix-seg', style: { flexGrow: String(item.share / total * 100), background: SERIES[i % SERIES.length] }, title: `${item.label} ${item.share}%` });
     bar.append(seg);
-    keys.append(h('li', {}, h('i', { style: { background: SERIES[i % SERIES.length] } }), h('span', {}, item.label), h('b', {}, `${num(item.share, item.share % 1 ? 1 : 0)}%`), mix.unit !== '%' ? h('small', {}, `${num(item.value, item.value >= 100 ? 0 : 1)}${mix.unit}`) : null));
+    keys.append(h('li', {}, h('i', { style: { background: SERIES[i % SERIES.length] } }), h('span', {}, item.label), h('b', {}, `${num(item.share, shareDigits)}%`), mix.unit !== '%' ? h('small', {}, `${valueText(item.value)}${mix.unit}`) : null));
   });
   return h('div', { class: 'mix' }, h('p', { class: 'mix-title' }, mix.title, h('small', {}, mix.period)), bar, keys, mix.note ? h('p', { class: 'note' }, mix.note) : null, mix.source ? h('p', { class: 'note' }, '출처 ', sourceLinks([mix.source])) : null);
 }
