@@ -19,6 +19,7 @@
 <a class="tab active" href="#research" data-tab="research" aria-current="page"><span aria-hidden="true">◴</span><span>주식 가치 분석<small>기업의 돈 흐름</small></span><span class="tab-arrow" aria-hidden="true">↗</span></a>
 <a class="tab" href="#ledger" data-tab="ledger"><span aria-hidden="true">▦</span><span>가계부<small>수입·지출·구독</small></span><span class="tab-arrow" aria-hidden="true">↗</span></a>
 <a class="tab" href="#quant" data-tab="quant"><span aria-hidden="true">⌁</span><span>자동매매<small>나만의 Quant</small></span><span class="tab-arrow" aria-hidden="true">↗</span></a>
+<a class="tab" href="/finance/lens/"><span aria-hidden="true">✦</span><span>반달 렌즈<small>가치사슬·적정가</small></span><span class="tab-arrow" aria-hidden="true">↗</span></a>
 </nav>
 <div class="sidebar-note"><span class="secure-dot" aria-hidden="true"></span><strong>나의 기록은 나에게만</strong><p>전략과 계좌 연결은 로그인한<br>본인 계정에서만 열립니다.</p></div>
 <a class="back-link" href="/">← BANDAL STUDIO</a>
@@ -35,7 +36,7 @@
 <p class="fine-print">가계부는 Bandal Finance의 내부 기능입니다. 기존에 기록한 수입·지출·구독·자산 데이터와 계정 저장을 그대로 연결하므로 기록을 다시 옮길 필요가 없습니다.</p>
 </section>
 <section id="view-research" class="view" aria-labelledby="research-title">
-<div class="section-heading"><div><p class="eyebrow">02 / COMPANY RESEARCH</p><h2 id="research-title">숫자를 넘어, 기업을 탐험하세요.</h2><p>기업 지형도에서 출발해 돈의 흐름·전망·원본 자료를 이어서 살펴보세요.</p></div></div>
+<div class="section-heading"><div><p class="eyebrow">02 / COMPANY RESEARCH</p><h2 id="research-title">숫자를 넘어, 기업을 탐험하세요.</h2><p>기업 지형도에서 출발해 돈의 흐름·전망·원본 자료를 이어서 살펴보세요.</p></div><a class="button secondary" href="/finance/lens/">반달 렌즈에서 가치사슬 보기 ↗</a></div>
 <form id="company-search" class="search-form"><label class="sr-only" for="company-query">기업명 또는 미국 주식 티커</label><span aria-hidden="true">⌕</span><input id="company-query" name="query" placeholder="기업명 또는 티커 검색 · 예: IREN, Apple, AAPL" maxlength="80" autocomplete="off" required><button class="button" type="submit">기업 찾기</button></form>
 <div class="quick-search" aria-label="빠른 기업 검색"><span>시작해 볼까요?</span><button type="button" data-company="IREN">IREN ↗</button><button type="button" data-company="NVDA">NVIDIA ↗</button><button type="button" data-company="AAPL">Apple ↗</button><button type="button" data-company="MSFT">Microsoft ↗</button><button type="button" data-company="GOOGL">Alphabet ↗</button></div>
 <div id="search-results" aria-live="polite"></div><div id="research-status" class="notice" role="status" hidden></div>
