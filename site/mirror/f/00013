@@ -55,6 +55,13 @@
 <p>계산기에 입력한 값은 이 브라우저 안에서 계산하고 BANDAL 서버로 보내지 않습니다. 인용 생성기는 입력한 DOI의 논문 정보를 받기 위해 그 DOI만 Crossref에 조회합니다.</p>
 <p class="privacy-links"><a href="/tools/#privacy">도구함 정보 처리 안내</a></p>
 </section>
+<section class="bu-card bu-reveal" aria-labelledby="unknot-assistant">
+<p class="privacy-status privacy-status--on">공개 정책</p>
+<h2 id="unknot-assistant">Unknot Assistant</h2>
+<p class="privacy-alias">학원용 성적·피드백 서비스</p>
+<p>학원이 시험 결과와 피드백을 학생과 학부모에게 전할 때 다루는 정보에 관한 안내입니다.</p>
+<p class="privacy-links"><a class="bu-btn bu-btn--sm" href="/unknot/privacy/">개인정보처리방침 보기 <span aria-hidden="true">↗</span></a></p>
+</section>
 </div>
 <!-- generated:ads-privacy -->
 
