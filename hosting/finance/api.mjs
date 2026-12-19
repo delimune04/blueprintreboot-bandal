@@ -2,6 +2,7 @@ import { DEFAULT_PARAMETERS, validateParameters, simulatePaper, publicPerformanc
 import { credentialStorageEnabled, liveEnabled, encryptCredentials, decryptCredentials, validateCredentials, validateLiveOrder, executeLimitOrder } from './brokers.mjs';
 import { handleResearchRequest } from './research.mjs';
 import { handleRunnerRequest } from './runner.mjs';
+import { handleLensRequest } from './lens.mjs';
 const PREFIX = '/finance/api';
 const LIMIT = 900000;
 const json = (value, status = 200) => Response.json(value, { status, headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie, oai-authenticated-user-id', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' } });
@@ -61,6 +62,10 @@ export async function handleFinanceApi(request, env) {
       privateQuantImported: false });
     if (/^companies\//.test(path)) {
       const response = await handleResearchRequest(request, env, path); if (response) return response;
+    }
+    if (/^lens\//.test(path)) {
+      // Public, read-only market data for /finance/lens/ (no account state involved).
+      const response = await handleLensRequest(request, env, path); if (response) return response;
     }
     const shared = /^shared\/([A-Za-z0-9_-]{32})$/.exec(path);
     if (!shared && path !== 'health') {
