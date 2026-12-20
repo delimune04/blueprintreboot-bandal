@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BANDAL STUDIO | 일상에 필요한 도구</title>
-<meta name="description" content="정보를 찾는 순간부터 오늘을 기록하는 순간까지. 반달은 일상에 필요한 도구를 만듭니다.">
-<meta name="theme-color" content="#0D1130">
-<meta name="bandal:design" content="20261214-glass-moon-v12">
+<meta name="description" content="반달은 일상에 필요한 도구를 만들어요. Unknot, LabVium, 운관대AI.">
+<meta name="theme-color" content="#F5F4F9">
+<meta name="bandal:design" content="20261220-flat-lavender-v13">
 <link rel="canonical" href="https://bandal.app/">
 <meta property="og:title" content="BANDAL STUDIO">
-<meta property="og:description" content="작은 시작이, 일상을 바꿉니다. 반달은 일상에 필요한 도구를 만듭니다.">
+<meta property="og:description" content="반달은 일상에 필요한 도구를 만들어요.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bandal.app/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -17,156 +17,120 @@
 <link rel="stylesheet" href="/home.css">
 </head>
 <body>
-<a class="skip" href="#projects">프로젝트로 건너뛰기</a>
+<a class="skip" href="#programs">프로그램으로 건너뛰기</a>
 
-<!-- 밤하늘: 유리 뒤에서 비치는 것들 -->
-<div class="sky" aria-hidden="true">
-  <div class="stars"></div>
-  <div class="glow glow-a"></div>
-  <div class="glow glow-b"></div>
-  <svg class="moon" id="moon" viewBox="-110 -110 220 220">
-    <defs>
-      <radialGradient id="moonFill" cx="62%" cy="38%" r="75%">
-        <stop offset="0" stop-color="#FFF9E8"/><stop offset=".55" stop-color="#F1E6C8"/><stop offset="1" stop-color="#CFC2A0"/>
-      </radialGradient>
-      <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
-      <filter id="moonGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
-      <clipPath id="lit"><path id="litPath" d=""/></clipPath>
-    </defs>
-    <path id="haloPath" d="" fill="#F6E9C4" opacity=".55" filter="url(#moonGlow)"/>
-    <circle r="100" fill="#F3EBD3" opacity=".07"/>
-    <g clip-path="url(#lit)">
-      <circle r="100" fill="url(#moonFill)"/>
-      <g fill="#B9AC8B" opacity=".34" filter="url(#soft)">
-        <ellipse cx="38" cy="-34" rx="24" ry="18"/><ellipse cx="62" cy="14" rx="15" ry="20"/>
-        <ellipse cx="24" cy="42" rx="20" ry="13"/><circle cx="12" cy="-4" r="9"/><circle cx="50" cy="58" r="7"/>
-      </g>
-    </g>
-  </svg>
-</div>
-
-<header class="nav glass">
+<header class="nav" id="nav">
   <a class="brand" href="/" aria-label="BANDAL STUDIO 홈">
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"/><circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"/></svg>
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E8E4F6"/><path d="M12 2a10 10 0 0 1 0 20z" fill="#6C5FA6"/></svg>
     <span>반달</span>
   </a>
   <nav aria-label="주요 메뉴">
-    <a href="#projects">프로젝트</a>
-    <a href="#about">소개</a>
+    <a href="#programs">프로그램</a>
     <a href="mailto:support@bandal.app">문의</a>
   </nav>
 </header>
 
 <main>
   <section class="hero">
-    <h1>작은 시작이,<br>일상을 바꿉니다.</h1>
-    <p class="lead">정보를 찾는 순간부터 오늘을 기록하는 순간까지.<br>반달은 일상에 필요한 도구를 만듭니다.</p>
-    <div class="actions">
-      <a class="btn primary" href="#projects">프로젝트 살펴보기</a>
-      <a class="btn glass" href="mailto:support@bandal.app">반달과 이야기하기</a>
+    <div class="hero-copy">
+      <h1><span class="rise" style="--i:0">작은 시작이,</span><span class="rise" style="--i:1">일상을 바꿉니다.</span></h1>
+      <p class="lead rise" style="--i:2">반달은 일상에 필요한 도구를 만들어요.</p>
+      <a class="btn rise" style="--i:3" href="#programs">프로그램 보기</a>
     </div>
+    <svg class="moon" id="moon" viewBox="-100 -100 200 200" aria-hidden="true">
+      <circle r="92" fill="#ECE8F8"/>
+      <path id="moonLit" d="M0 -92A92 92 0 0 1 0 92Z" fill="#9D91CF"/>
+      <circle class="orbit" r="99" fill="none" stroke="#D6CFEE" stroke-width="1.5" stroke-dasharray="2 9"/>
+    </svg>
   </section>
 
-  <section id="projects" class="projects" aria-labelledby="projects-title">
-    <h2 id="projects-title">일상 가까이, 반달의 도구들.</h2>
-    <div class="grid">
+  <section id="programs" class="programs" aria-labelledby="programs-title">
+    <h2 id="programs-title" class="reveal">프로그램</h2>
+    <ul class="list">
 
-      <article class="card glass wide tall" id="labvium">
-        <svg class="motif" viewBox="0 0 160 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 88 62 44 104 70 138 26M62 44 58 100M104 70 118 104"/></g><g fill="currentColor"><circle cx="24" cy="88" r="5"/><circle cx="62" cy="44" r="7"/><circle cx="104" cy="70" r="6"/><circle cx="138" cy="26" r="5"/><circle cx="58" cy="100" r="3.5"/><circle cx="118" cy="104" r="3.5"/></g></svg>
-        <p class="kind">연구 작업 공간</p>
-        <h3>LabVium</h3>
-        <p class="desc">논문을 연결하고, 연구를 이어갑니다. 흩어진 논문과 근거를 하나의 흐름으로 묶어 발견부터 정리, 인수인계까지 이어 줍니다.</p>
-        <ul class="tags"><li>논문 탐색</li><li>연관 지도</li><li>연구 기록</li></ul>
-        <div class="links"><a class="go" href="/LabVium">LabVium 열기</a><a class="sub" href="/LabVium/help/LabVium_User_Guide_KO.pdf" target="_blank" rel="noopener">사용설명서 (PDF)</a></div>
-      </article>
-
-      <article class="card glass" id="harupyeon">
-        <svg class="motif" viewBox="0 0 160 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M80 14v96M80 26h44l10 11-10 11H80zM80 60H40L30 71l10 11h40z"/></g></svg>
-        <p class="kind">생활정보</p>
-        <h3>청년 길잡이</h3>
-        <p class="desc">처음인 생활에도, 내 편. 청년·학생·사회초년생에게 필요한 정보를 공식 출처로 확인해 쉽게 풀어 씁니다.</p>
-        <div class="links"><a class="go" href="https://blog.naver.com/PostList.naver?blogId=demilunepqww&from=postList&categoryNo=12" target="_blank" rel="noopener">네이버에서 읽기</a><a class="sub" href="/harupyeon/">이전 하루편 자료실</a></div>
-      </article>
-
-      <article class="card glass" id="travel">
-        <svg class="motif" viewBox="0 0 160 120" aria-hidden="true"><path d="M20 96c20-40 44 6 62-28s34-8 58-46" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 6" stroke-linecap="round"/><g fill="currentColor"><circle cx="20" cy="96" r="5"/><circle cx="82" cy="68" r="4"/><path d="M140 10a9 9 0 0 1 9 9c0 7-9 16-9 16s-9-9-9-16a9 9 0 0 1 9-9z"/></g></svg>
-        <p class="kind">여행 설계</p>
-        <h3>여행 설계</h3>
-        <p class="desc">가고 싶은 곳을, 나만의 여정으로. 날짜와 장소만 정하면 동선과 식당, 교통권을 함께 살펴봅니다.</p>
-        <div class="links"><a class="go" href="/travel/">여행 계획하기</a></div>
-      </article>
-
-      <article class="card glass" id="capella">
-        <svg class="motif" viewBox="0 0 160 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="96" cy="62" r="40"/><circle cx="96" cy="62" r="24"/></g><path d="M96 40l5 17 17 5-17 5-5 17-5-17-17-5 17-5z" fill="currentColor"/></svg>
-        <p class="kind">필터 카메라 <span class="state">베타 준비 중</span></p>
-        <h3>CAPELLA</h3>
-        <p class="desc">오늘을, 나의 분위기로. 다양한 분위기를 담는 필터 카메라를 준비하고 있습니다.</p>
-        <div class="links"><a class="go" href="/capella/">CAPELLA 알아보기</a><a class="sub" href="/capella/support/">고객지원</a></div>
-      </article>
-
-      <article class="card glass" id="finance">
-        <svg class="motif" viewBox="0 0 160 120" aria-hidden="true"><path d="M14 92l30-22 22 12 30-40 22 16 28-34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 106h132" stroke="currentColor" stroke-width="1" opacity=".5"/><circle cx="146" cy="24" r="5" fill="currentColor"/></svg>
-        <p class="kind">금융 작업 공간</p>
-        <h3>Bandal Finance</h3>
-        <p class="desc">나의 자산과 기업을 쉽게 이해합니다. 가계부부터 기업 가치 분석, 모의투자로 확인하는 나만의 Quant까지.</p>
-        <div class="links"><a class="go" href="/finance/">Finance 열기</a><a class="sub" href="/moaflow/">가계부 바로가기</a></div>
-      </article>
-
-      <article class="card glass full" id="tools">
-        <div class="split">
-          <div>
-            <p class="kind">무료 계산 도구</p>
-            <h3>반달 도구함</h3>
-            <p class="desc">처음 마주치는 계산, 바로 끝냅니다. 입력한 값은 브라우저 안에서만 계산해요.</p>
-            <div class="links"><a class="go" href="/tools/">도구함 열기</a></div>
+      <li class="reveal" style="--i:0">
+        <a class="card" id="unknot" href="https://useunknot.com" target="_blank" rel="noopener">
+          <div class="art art-unknot" aria-hidden="true">
+            <svg viewBox="0 0 320 150">
+              <g class="sheet">
+                <rect x="40" y="18" width="240" height="118" rx="14" fill="#fff"/>
+                <rect class="ln" style="--d:0" x="62" y="38" width="150" height="8" rx="4" fill="#D9D6E2"/>
+                <rect class="ln" style="--d:1" x="62" y="60" width="186" height="8" rx="4" fill="#D9D6E2"/>
+                <rect class="ln" style="--d:2" x="62" y="82" width="128" height="8" rx="4" fill="#D9D6E2"/>
+                <rect class="ln" style="--d:3" x="62" y="104" width="168" height="8" rx="4" fill="#D9D6E2"/>
+                <rect class="pen" x="54" y="74" width="148" height="24" rx="7" fill="none" stroke="#E0604F" stroke-width="2.5" pathLength="1"/>
+                <g class="note"><rect x="206" y="66" width="62" height="24" rx="12" fill="#E0604F"/><text x="237" y="82" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">여기부터</text></g>
+              </g>
+            </svg>
           </div>
-          <ul class="toollist">
-            <li><a href="/tools/salary/"><b>연봉 실수령액</b><span>4대보험과 간이세액표</span></a></li>
-            <li><a href="/tools/char-count/"><b>글자수·바이트</b><span>자소서와 생기부</span></a></li>
-            <li><a href="/tools/gpa/"><b>학점 계산</b><span>4.5, 4.3, 목표 학점</span></a></li>
-            <li><a href="/tools/rent/"><b>실주거비 비교</b><span>전세, 월세, 전환율</span></a></li>
-            <li><a href="/tools/cite/"><b>논문 인용</b><span>APA, MLA, IEEE</span></a></li>
-          </ul>
-        </div>
-      </article>
+          <div class="row">
+            <span class="icon" style="--tint:#FCEBE7;--icon:#D2543F"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16c2.5-6 6-7 8-4s5.5 2 8-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+            <b class="name">Unknot</b>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="desc">풀이에서 처음 틀린 줄을 짚어 줘요</span>
+          </div>
+        </a>
+      </li>
 
-      <article class="card glass half" id="matgim">
-        <svg class="motif" viewBox="0 0 160 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M34 24h92a10 10 0 0 1 10 10v40a10 10 0 0 1-10 10H78l-22 18V84H34a10 10 0 0 1-10-10V34a10 10 0 0 1 10-10z"/><path d="M60 54l14 13 28-28" stroke-width="2" stroke-linecap="round"/></g></svg>
-        <p class="kind">생활업무 도우미 <span class="state">웹 데모</span></p>
-        <h3>맡김</h3>
-        <p class="desc">예약·주문·인증 흐름을 대화로 체험해 보는 데모입니다.</p>
-        <div class="links"><a class="go" href="/matgim/">맡김 열기</a></div>
-      </article>
+      <li class="reveal" style="--i:1">
+        <a class="card" id="labvium" href="/LabVium">
+          <div class="art art-labvium" aria-hidden="true">
+            <svg viewBox="0 0 320 150">
+              <g class="edges" fill="none" stroke="#A196D0" stroke-width="2" stroke-linecap="round">
+                <path pathLength="1" style="--d:0" d="M92 92 150 52"/><path pathLength="1" style="--d:1" d="M150 52 214 70"/>
+                <path pathLength="1" style="--d:2" d="M92 92 154 112"/><path pathLength="1" style="--d:3" d="M214 70 248 112"/>
+                <path pathLength="1" style="--d:4" d="M214 70 252 34"/>
+              </g>
+              <g class="docs">
+                <g transform="translate(92 92)"><g class="pop" style="--d:0"><rect x="-17" y="-21" width="34" height="42" rx="7" fill="#fff"/><rect x="-9" y="-10" width="18" height="3" rx="1.5" fill="#BDB3E0"/><rect x="-9" y="-3" width="14" height="3" rx="1.5" fill="#D6CFEE"/></g></g>
+                <g transform="translate(150 52)"><g class="pop" style="--d:1"><rect x="-19" y="-24" width="38" height="48" rx="8" fill="#6C5FA6"/><rect x="-10" y="-12" width="20" height="3" rx="1.5" fill="#fff" opacity=".8"/><rect x="-10" y="-5" width="15" height="3" rx="1.5" fill="#fff" opacity=".55"/></g></g>
+                <g transform="translate(214 70)"><g class="pop" style="--d:2"><rect x="-17" y="-21" width="34" height="42" rx="7" fill="#fff"/><rect x="-9" y="-10" width="18" height="3" rx="1.5" fill="#BDB3E0"/><rect x="-9" y="-3" width="14" height="3" rx="1.5" fill="#D6CFEE"/></g></g>
+                <g transform="translate(154 112)"><g class="pop" style="--d:3"><rect x="-14" y="-17" width="28" height="34" rx="6" fill="#fff"/><rect x="-7" y="-7" width="14" height="3" rx="1.5" fill="#D6CFEE"/></g></g>
+                <g transform="translate(248 112)"><g class="pop" style="--d:4"><rect x="-14" y="-17" width="28" height="34" rx="6" fill="#fff"/><rect x="-7" y="-7" width="14" height="3" rx="1.5" fill="#D6CFEE"/></g></g>
+                <g transform="translate(252 34)"><g class="pop" style="--d:5"><rect x="-12" y="-14" width="24" height="28" rx="5" fill="#fff"/><rect x="-6" y="-5" width="12" height="3" rx="1.5" fill="#D6CFEE"/></g></g>
+              </g>
+            </svg>
+          </div>
+          <div class="row">
+            <span class="icon" style="--tint:#ECE8F8;--icon:#6C5FA6"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="6" cy="16" r="2.6"/><circle cx="12" cy="7" r="3"/><circle cx="18" cy="15" r="2.6"/></g><path d="M6 16 12 7l6 8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+            <b class="name">LabVium</b>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="desc">논문을 연구별로 모아 정리해요</span>
+          </div>
+        </a>
+      </li>
 
-      <article class="card glass half" id="ungwandae">
-        <div class="crew" aria-hidden="true"><i style="--c:#3F7DD8">창</i><i style="--c:#E07B39">민</i><i style="--c:#2F9D7A">준</i><i style="--c:#3BA3C9">기</i><i style="--c:#A0623B">건</i><i style="--c:#7A5AE0">승</i></div>
-        <p class="kind">캐릭터 채팅</p>
-        <h3>운관대AI</h3>
-        <p class="desc">여섯 명의 가상 캐릭터가 대기실을 돌아다니다가, 질문에 맞는 담당이 나와 답해요.</p>
-        <div class="links"><a class="go" href="/ungwandae/">운관대AI 열기</a></div>
-      </article>
-    </div>
-  </section>
-
-  <section id="about" class="about" aria-labelledby="about-title">
-    <div class="about-copy">
-      <h2 id="about-title">모든 시작이<br>완벽할 필요는<br>없으니까.</h2>
-      <p>반달처럼, 아직 채워갈 이야기가 많습니다. 눈에 띄는 작은 불편을 발견하고 매일 손이 가는 도구로 바꾸어 갑니다.</p>
-    </div>
-    <ul class="ways glass">
-      <li><b>필요에서 시작하고</b><span>실제로 쓰일 이유를 먼저 생각합니다.</span></li>
-      <li><b>쉽게 다가가고</b><span>복잡한 것은 덜고 중요한 것에 집중합니다.</span></li>
-      <li><b>조금씩 나아갑니다</b><span>작게 만들고, 쓰며 다듬어 갑니다.</span></li>
+      <li class="reveal" style="--i:2">
+        <a class="card" id="ungwandae" href="/ungwandae/">
+          <div class="art art-ungwandae" aria-hidden="true">
+            <svg viewBox="0 0 320 150">
+              <g class="crew" font-size="13" font-weight="700" text-anchor="middle" fill="#fff">
+                <g transform="translate(70 104)"><g class="hop" style="--d:0;--c:#5B8EDB"><circle r="17"/><text y="5">창</text></g></g>
+                <g transform="translate(106 104)"><g class="hop" style="--d:1;--c:#E39360"><circle r="17"/><text y="5">민</text></g></g>
+                <g transform="translate(142 104)"><g class="hop" style="--d:2;--c:#4FA88A"><circle r="17"/><text y="5">준</text></g></g>
+                <g transform="translate(178 104)"><g class="hop" style="--d:3;--c:#5AAFCC"><circle r="17"/><text y="5">기</text></g></g>
+                <g transform="translate(214 104)"><g class="hop" style="--d:4;--c:#B07B59"><circle r="17"/><text y="5">건</text></g></g>
+                <g transform="translate(250 104)"><g class="hop" style="--d:5;--c:#8C7FC4"><circle r="17"/><text y="5">승</text></g></g>
+              </g>
+              <g class="bubble"><rect x="112" y="26" width="128" height="40" rx="14" fill="#fff"/><path d="M134 64l-6 12 16-12z" fill="#fff"/><circle class="dot" cx="154" cy="46" r="4" fill="#4FA88A"/><circle class="dot" cx="170" cy="46" r="4" fill="#4FA88A"/><circle class="dot" cx="186" cy="46" r="4" fill="#4FA88A"/></g>
+            </svg>
+          </div>
+          <div class="row">
+            <span class="icon" style="--tint:#E4F3EE;--icon:#2F8F72"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="currentColor"/></svg></span>
+            <b class="name">운관대AI</b>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="desc">질문에 맞는 캐릭터가 답해 줘요</span>
+          </div>
+        </a>
+      </li>
     </ul>
   </section>
 </main>
 
 <footer class="foot">
-  <div class="foot-in glass">
-    <a class="brand" href="/"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"/><circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"/></svg><span>BANDAL STUDIO</span></a>
-    <nav aria-label="바닥 메뉴"><a href="mailto:support@bandal.app">support@bandal.app</a><a href="/privacy/">개인정보처리방침</a></nav>
-    <small>© 2026 BANDAL STUDIO</small>
-  </div>
+  <a class="brand small" href="/"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E8E4F6"/><path d="M12 2a10 10 0 0 1 0 20z" fill="#6C5FA6"/></svg><span>BANDAL STUDIO</span></a>
+  <nav aria-label="바닥 메뉴"><a href="mailto:support@bandal.app">support@bandal.app</a><a href="/privacy/">개인정보처리방침</a></nav>
+  <small>© 2026 BANDAL STUDIO</small>
 </footer>
 <script src="/home.js" defer></script>
 </body>

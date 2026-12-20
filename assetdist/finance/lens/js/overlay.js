@@ -18,7 +18,7 @@ const METRICS = [
   { key: 'netMargin', label: '순이익률', kind: 'margin' },
   { key: 'grossMargin', label: '매출총이익률', kind: 'margin' },
 ];
-const PRICE_COLOR = '#F3EBD3', METRIC_COLOR = '#338ced';
+const PRICE_COLOR = '#1D1B26', METRIC_COLOR = '#3182F6';
 
 function closeAt(closes, iso) { let ans = null; for (const c of closes) { if (c.time <= iso) ans = c; else break; } return ans; }
 
@@ -98,7 +98,7 @@ export function createOverlay(host, { loader, initial }) {
       priceSeries.setData(priceRows.map(c => ({ time: c.time, value: c.value / base.value * 100 })));
       metricSeries = chart.addSeries(LineSeries, { priceFormat: indexFormat, color: METRIC_COLOR, lineWidth: 2, lineType: LineType.WithSteps, priceLineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 4 });
       metricSeries.setData(pts.map(p => ({ time: p.end, value: p.value / pts[0].value * 100 })));
-      priceSeries.createPriceLine({ price: 100, color: 'rgba(244,241,232,.35)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '출발점 100' });
+      priceSeries.createPriceLine({ price: 100, color: '#A19DB2', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '출발점 100' });
     } else {
       priceSeries = chart.addSeries(LineSeries, { priceFormat: priceFormatFor(model.currency), color: PRICE_COLOR, lineWidth: 2, priceLineVisible: false });
       priceSeries.setData(priceRows.map(c => ({ time: c.time, value: c.value })));
@@ -107,7 +107,7 @@ export function createOverlay(host, { loader, initial }) {
         metricSeries.setData(pts.map(p => ({ time: p.end, value: p.value })));
       } else {
         metricSeries = chart.addSeries(HistogramSeries, { priceLineVisible: false, priceFormat: { type: 'custom', formatter: v => def.kind === 'perShare' ? num(v, 2) : big(v, '') } }, 1);
-        metricSeries.setData(pts.map(p => ({ time: p.end, value: p.value, color: p.value >= 0 ? (p.derived ? 'rgba(51,140,237,.55)' : METRIC_COLOR) : '#eb6263' })));
+        metricSeries.setData(pts.map(p => ({ time: p.end, value: p.value, color: p.value >= 0 ? (p.derived ? 'rgba(49,130,246,.5)' : METRIC_COLOR) : '#F04452' })));
       }
       try { const panes = chart.panes(); panes[0].setStretchFactor(3); panes[1].setStretchFactor(2); } catch { /* */ }
     }

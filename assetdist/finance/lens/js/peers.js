@@ -6,7 +6,7 @@ import { avatar } from './ui.js';
 import { nameOf } from './chain.js';
 
 // Fixed slot order (validated against the panel surface): the company itself is the moon colour.
-const FOCAL = '#F3EBD3', SLOTS = ['#338ced', '#e76624', '#00a888', '#d28e05'];
+const FOCAL = '#1D1B26', SLOTS = ['#257de0', '#f47230', '#00b894', '#f2a600'];
 
 export async function renderPeers(host, { focal, focalModel, peers, loadLight, onPick }) {
   clear(host);

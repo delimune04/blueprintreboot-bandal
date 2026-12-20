@@ -5,7 +5,7 @@ import { kindBadge } from './ui.js';
 const REC = { strong_buy: '적극 매수', buy: '매수', hold: '보유', underperform: '비중 축소', sell: '매도', strong_sell: '적극 매도', none: '의견 없음' };
 const RATING_KO = { 'Strong Buy': '적극 매수', Buy: '매수', Hold: '보유', Sell: '매도', 'Strong Sell': '적극 매도' };
 // Ordinal, Korean market convention: buy side warm (red), sell side cool (blue), hold neutral.
-const RATING_TONE = { 'Strong Buy': '#eb6263', Buy: '#f2a0a0', Hold: '#8c93b8', Sell: '#8fbdf2', 'Strong Sell': '#338ced' };
+const RATING_TONE = { 'Strong Buy': '#E5484D', Buy: '#F4A3A6', Hold: '#C4C1CF', Sell: '#A3C4F7', 'Strong Sell': '#3182F6' };
 
 // Broker grade words → Korean (the original stays visible next to it)
 const GRADE_KO = {
@@ -88,8 +88,8 @@ function distribution(list) {
   const total = rows.reduce((s, r) => s + r.count, 0);
   if (!total) return null;
   return h('div', { class: 'dist' }, h('div', { class: 'dist-bar', role: 'img', 'aria-label': rows.map(r => `${RATING_KO[r.rating] || r.rating} ${r.count}명`).join(', ') },
-    rows.map(r => h('span', { style: { flexGrow: String(r.count), background: RATING_TONE[r.rating] || '#8c93b8' }, title: `${RATING_KO[r.rating] || r.rating} ${r.count}명` }))),
-  h('ul', { class: 'dist-keys' }, rows.map(r => h('li', {}, h('i', { style: { background: RATING_TONE[r.rating] || '#8c93b8' } }), `${RATING_KO[r.rating] || r.rating} ${r.count}`))));
+    rows.map(r => h('span', { style: { flexGrow: String(r.count), background: RATING_TONE[r.rating] || '#8A86A0' }, title: `${RATING_KO[r.rating] || r.rating} ${r.count}명` }))),
+  h('ul', { class: 'dist-keys' }, rows.map(r => h('li', {}, h('i', { style: { background: RATING_TONE[r.rating] || '#8A86A0' } }), `${RATING_KO[r.rating] || r.rating} ${r.count}`))));
 }
 
 export function renderNews(host, { node, data }) {

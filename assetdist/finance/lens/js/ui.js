@@ -13,7 +13,7 @@ export function monogram(node) {
 
 export function avatar(node, size = 40) {
   const mono = monogram(node);
-  const el = h('span', { class: `avatar kind-${node?.kind || 'company'}`, style: { '--hue': node?.hue || '#a9b9ff', width: size + 'px', height: size + 'px', fontSize: Math.round(size * (mono.length > 2 ? 0.27 : 0.36)) + 'px' }, 'aria-hidden': 'true' });
+  const el = h('span', { class: `avatar kind-${node?.kind || 'company'}`, style: { '--hue': node?.hue || '#8A7EC1', width: size + 'px', height: size + 'px', fontSize: Math.round(size * (mono.length > 2 ? 0.27 : 0.36)) + 'px' }, 'aria-hidden': 'true' });
   if (node?.logo) {
     const img = h('img', { src: node.logo, alt: '', width: size, height: size, loading: 'lazy', decoding: 'async' });
     img.addEventListener('error', () => { img.remove(); el.textContent = mono; });

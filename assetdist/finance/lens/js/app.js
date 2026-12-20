@@ -1,7 +1,6 @@
 // 반달 렌즈 — 기업을 입력하면 그 회사의 별자리와 투자 관점을 보여 주는 페이지
 import { $, $$, h, clear, finite, price, pct, num, big, fmtDateTime, motionOK, setMotion, store, debounce, revealOnce, toast } from './util.js';
 import { api } from './api.js';
-import { startSky } from './sky.js';
 import { buildModel } from './model.js';
 import { avatar, sectionHead, emptyState } from './ui.js';
 import { renderConstellation, renderDependencyTable, renderSimulator, openDrawer, closeDrawer, nameOf } from './chain.js';
@@ -22,7 +21,17 @@ const isUSListed = s => !!s && !s.includes('.') && !s.startsWith('^') && !s.incl
 // ---------- boot ----------
 async function boot() {
   if (store.get('bandal:motion', null, true) === 'paused') document.documentElement.classList.add('motion-paused');
-  startSky($('#sky'));
+  requestAnimationFrame(() => document.documentElement.classList.add('ready')); // hero lines rise in
+  const bar = $('#bar');
+  const onScroll = () => {
+    bar?.classList.toggle('scrolled', scrollY > 6);
+    // back above the first card: the first tab is the current one again
+    const first = document.getElementById('s-overview'), rail = document.getElementById('rail');
+    if (state.current && first && rail && first.getBoundingClientRect().top > innerHeight * 0.55) {
+      const a = rail.querySelector('a'); if (a && !a.hasAttribute('aria-current')) { rail.querySelectorAll('a').forEach(x => x.toggleAttribute('aria-current', x === a)); rail.scrollTo({ left: 0 }); moveRailInk(rail); }
+    }
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
   wireMotion(); wireDrawer();
   try {
     const [u, p] = await Promise.all([api.universe(), api.profiles()]);
@@ -65,7 +74,7 @@ function wireSearch() {
     clear(list);
     if (!items.length) { list.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
     items.forEach((it, i) => {
-      const node = it.node || state.bySymbol.get(it.symbol) || { id: it.symbol, ko: it.name, en: it.name, kind: 'company', hue: '#8c93b8' };
+      const node = it.node || state.bySymbol.get(it.symbol) || { id: it.symbol, ko: it.name, en: it.name, kind: 'company', hue: '#8A86A0' };
       const li = h('li', { role: 'option', id: `opt-${i}`, 'aria-selected': String(i === active), class: i === active ? 'active' : '' },
         avatar(node, 30), h('span', { class: 'opt-main' }, h('b', {}, it.name || it.symbol), h('small', {}, it.sub || it.symbol)),
         state.profiles[node.id] ? h('span', { class: 'opt-badge' }, '별자리') : null);
@@ -122,7 +131,7 @@ function renderQuick() {
 function renderMemory() {
   const host = $('#memory'); clear(host);
   const recent = store.get('lens:recent', []).filter(r => r?.symbol).slice(0, 6), watch = store.get('lens:watch', []).filter(r => r?.symbol);
-  const nodeOf = r => state.bySymbol.get(r.symbol) || { id: r.symbol, symbol: r.symbol, ko: r.name || r.symbol, en: r.name, kind: 'company', hue: '#8c93b8' };
+  const nodeOf = r => state.bySymbol.get(r.symbol) || { id: r.symbol, symbol: r.symbol, ko: r.name || r.symbol, en: r.name, kind: 'company', hue: '#8A86A0' };
   if (watch.length) host.append(h('p', { class: 'quick-label' }, '관심 기업'), h('div', { class: 'chips-row' }, watch.map(r => chipFor(nodeOf(r)))));
   if (recent.length) host.append(h('p', { class: 'quick-label' }, '최근 본 기업'), h('div', { class: 'chips-row' }, recent.map(r => chipFor(nodeOf(r)))));
 }
@@ -177,7 +186,7 @@ function resolveNode(symbol) {
   if (known) return known;
   const suffix = symbol.split('.')[1];
   const [market, exchange] = MARKET[suffix] || ['US', '미국'];
-  return { id: symbol, symbol, ko: symbol, en: symbol, market, exchange, kind: 'company', hue: '#8c93b8' };
+  return { id: symbol, symbol, ko: symbol, en: symbol, market, exchange, kind: 'company', hue: '#8A86A0' };
 }
 function teardown() {
   state.live.forEach(x => { try { x?.destroy?.(); } catch { /* */ } });
@@ -317,9 +326,36 @@ function renderRail() {
       // scroll only the tab strip: scrollIntoView() would also touch the window and cancel the reader's smooth scroll
       const link = $(`a[data-id="${id}"]`, rail);
       if (link && rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: link.offsetLeft - (rail.clientWidth - link.offsetWidth) / 2, behavior: motionOK() ? 'smooth' : 'auto' });
+      moveRailInk(rail);
     }
   }, { rootMargin: '-45% 0px -50% 0px' });
   SECTIONS.forEach(([id]) => state.railIO.observe($(`#s-${id}`)));
+  const first = $('a', rail); first?.setAttribute('aria-current', '');
+  requestAnimationFrame(() => moveRailInk(rail));
+  if (!state.railResize) { state.railResize = true; addEventListener('resize', () => moveRailInk($('#rail'))); }
+  revealPanels();
+}
+
+// the dark pill behind the current tab slides to it
+function moveRailInk(rail) {
+  const link = rail && $('a[aria-current]', rail); if (!link || !link.offsetWidth) return;
+  rail.style.setProperty('--ix', `${link.offsetLeft}px`); rail.style.setProperty('--iw', `${link.offsetWidth}px`);
+  if (!rail.classList.contains('ready')) requestAnimationFrame(() => rail.classList.add('ready'));
+}
+
+// analysis cards rise into place once as they enter the screen (on phones this is what you see while scrolling)
+function revealPanels() {
+  const panels = $$('#company .panel');
+  if (state.revealIO) state.revealIO.disconnect();
+  if (!motionOK() || !('IntersectionObserver' in window)) { panels.forEach(p => p.classList.add('reveal', 'in')); return; }
+  state.revealIO = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); state.revealIO.unobserve(e.target); }
+  }, { threshold: 0.06, rootMargin: '0px 0px -4% 0px' });
+  panels.forEach(p => {
+    p.classList.remove('in'); p.classList.add('reveal');
+    const r = p.getBoundingClientRect();
+    if (r.top < innerHeight && r.bottom > 0) p.classList.add('in'); else state.revealIO.observe(p);
+  });
 }
 
 function renderChain(body, node, profile) {

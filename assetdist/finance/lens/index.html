@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>반달 렌즈 · 기업 분석 | Bandal Finance</title>
 <meta name="description" content="기업을 입력하면 공급사·고객과 매출 의존도를 별자리로 보여 주고, 캔들 차트·실적·내재가치·경쟁사·애널리스트 목표주가를 한 화면에 모아요.">
-<meta name="theme-color" content="#0D1130">
-<meta name="bandal:design" content="20261220-lens-constellation-v1">
+<meta name="theme-color" content="#F5F4F9">
+<meta name="bandal:design" content="20261220-lens-flat-lavender-v2">
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://bandal.app/finance/lens/">
 <meta property="og:title" content="반달 렌즈 · 기업의 별자리를 보는 곳">
@@ -21,11 +21,10 @@
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
-<div class="sky" aria-hidden="true"><canvas id="sky"></canvas><div class="sky-glow a"></div><div class="sky-glow b"></div></div>
 
-<header class="bar glass">
+<header class="bar" id="bar">
   <a class="brand" href="/finance/lens/" aria-label="반달 렌즈 처음으로">
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"/><circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"/></svg>
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ECE8F8"/><path d="M12 2a10 10 0 0 1 0 20z" fill="#9D91CF"/></svg>
     <span>반달 렌즈</span>
   </a>
   <nav class="bar-nav" aria-label="사이트">
@@ -38,19 +37,19 @@
 <main id="main" tabindex="-1">
   <section id="hero" class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <h1 id="hero-title">기업 하나를 입력하면,<br>그 회사의 별자리가 보여요.</h1>
-      <p class="lead">누구에게서 사고 누구에게 파는지, 서로의 매출이 얼마나 기대는지. 차트·실적·적정가·경쟁사·증권사 의견까지 한 화면에서 봐요.</p>
-      <form id="search" class="search glass" role="search" autocomplete="off">
+      <h1 id="hero-title"><span class="rise" style="--i:0">기업 하나를 입력하면,</span><span class="rise" style="--i:1">그 회사의 별자리가 보여요.</span></h1>
+      <p class="lead rise" style="--i:2">공급사·고객부터 차트·적정가·증권사 의견까지 한 화면에서 봐요.</p>
+      <form id="search" class="search glass rise" style="--i:3" role="search" autocomplete="off">
         <label for="q" class="sr-only">기업 이름이나 종목코드</label>
         <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-4.2-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <input id="q" name="q" type="search" placeholder="애플, 엔비디아, 삼성전자, 005930, TSLA" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" enterkeyhint="search" spellcheck="false">
         <button type="submit" class="btn primary">분석하기</button>
         <ul id="suggest" class="suggest" role="listbox" aria-label="검색 결과" hidden></ul>
       </form>
-      <div id="quick" class="quick"></div>
+      <div id="quick" class="quick rise" style="--i:4"></div>
       <div id="memory" class="memory"></div>
     </div>
-    <figure class="hero-demo glass" aria-label="가치사슬 별자리 예시">
+    <figure class="hero-demo glass rise" style="--i:2" aria-label="가치사슬 별자리 예시">
       <div id="demo" class="demo"></div>
       <figcaption><span id="demo-cap" class="demo-cap"></span><span id="demo-dots" class="demo-dots" role="group" aria-label="예시 기업 고르기"></span></figcaption>
     </figure>

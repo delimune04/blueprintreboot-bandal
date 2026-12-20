@@ -5,7 +5,8 @@ import { h, svg, clear, finite, motionOK, pct, num, price, $ } from './util.js';
 import { avatar, monogram, kindBadge, relianceDots, sourceLinks, kindHelp } from './ui.js';
 import { api } from './api.js';
 
-const SIDE_HEX = { up: '#A9B9FF', down: '#FFB995' };
+const SIDE_HEX = { up: '#8A7EC1', down: '#D9775F' };
+const SPARK_HEX = { up: '#5E5397', down: '#B65B45' }; // 돈이 흐르는 알갱이: 선보다 한 단계 진하게
 const DASH = { '공시': null, '공시·익명': null, '보도': '7 5', '추정': '7 5', '관계만': '2 6' };
 export const nameOf = n => n ? (n.ko || n.en || n.id) : '?';
 
@@ -58,8 +59,8 @@ export function renderConstellation(host, { focal, profile, nodes, mini = false,
 
     const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: `chain-svg${narrow ? ' compact' : ''}`, role: mini ? 'img' : 'group', 'aria-label': `${nameOf(focal)} 가치사슬 별자리. 공급사 ${ups.length}곳, 고객 ${downs.length}곳` });
     const defs = svg('defs', {},
-      svg('radialGradient', { id: `${uid}-moonFill`, cx: '38%', cy: '34%', r: '75%' }, svg('stop', { offset: '0', 'stop-color': '#FFF9E8' }), svg('stop', { offset: '.6', 'stop-color': '#F1E6C8' }), svg('stop', { offset: '1', 'stop-color': '#C9BC98' })),
-      svg('radialGradient', { id: `${uid}-moonHalo` }, svg('stop', { offset: '0', 'stop-color': '#F6E9C4', 'stop-opacity': '.55' }), svg('stop', { offset: '1', 'stop-color': '#F6E9C4', 'stop-opacity': '0' })),
+      svg('radialGradient', { id: `${uid}-moonFill`, cx: '38%', cy: '34%', r: '75%' }, svg('stop', { offset: '0', 'stop-color': '#8A7EC1' }), svg('stop', { offset: '1', 'stop-color': '#6C5FA6' })),
+      svg('radialGradient', { id: `${uid}-moonHalo` }, svg('stop', { offset: '0', 'stop-color': '#BDB3E0', 'stop-opacity': '.7' }), svg('stop', { offset: '1', 'stop-color': '#BDB3E0', 'stop-opacity': '0' })),
       svg('filter', { id: `${uid}-glow`, x: '-50%', y: '-50%', width: '200%', height: '200%' }, svg('feGaussianBlur', { stdDeviation: mini ? 2 : 3.2 })),
       svg('clipPath', { id: `${uid}-nodeClip` }, svg('circle', { r: R - 2 })),
       svg('clipPath', { id: `${uid}-focalClip` }, svg('circle', { r: RF - 12 })));
@@ -101,7 +102,7 @@ export function renderConstellation(host, { focal, profile, nodes, mini = false,
       const path = svg('path', { d, class: `link ${side}`, stroke: color, 'stroke-width': width, fill: 'none', 'stroke-linecap': 'round', 'data-id': edge.id });
       linkLayer.append(path);
       let glow = null;
-      if (finite(edge.share) && edge.share >= 15) { glow = svg('path', { d, stroke: color, 'stroke-width': width + 4, fill: 'none', opacity: .28, class: 'glow-path' }); glowLayer.append(glow); }
+      if (finite(edge.share) && edge.share >= 15) { glow = svg('path', { d, stroke: color, 'stroke-width': width + 4, fill: 'none', opacity: .16, class: 'glow-path' }); glowLayer.append(glow); }
       const len = path.getTotalLength();
       // share pill sits on the link right next to its own company (link midpoints bunch up near the focal star)
       let pill = null;
@@ -175,7 +176,7 @@ export function renderConstellation(host, { focal, profile, nodes, mini = false,
           it.path.style.strokeDashoffset = '0';
           it.g.style.transition = `opacity 500ms ease ${it.delay + 650}ms, transform 500ms ease ${it.delay + 650}ms`; it.g.style.opacity = '1';
           if (it.pill) { it.pill.style.transition = `opacity 400ms ease ${it.delay + 900}ms`; it.pill.style.opacity = '1'; }
-          if (it.glow) { it.glow.style.transition = `opacity 800ms ease ${it.delay + 700}ms`; it.glow.style.opacity = '.28'; }
+          if (it.glow) { it.glow.style.transition = `opacity 800ms ease ${it.delay + 700}ms`; it.glow.style.opacity = '.16'; }
           setTimeout(() => { it.path.style.transition = ''; it.path.style.strokeDasharray = dash || ''; it.path.style.strokeDashoffset = ''; }, it.delay + 1000);
         });
         fg.style.opacity = ''; fgi.classList.add('rise');
@@ -194,7 +195,7 @@ export function renderConstellation(host, { focal, profile, nodes, mini = false,
     items.forEach(it => {
       const n = finite(it.edge.share) ? Math.max(1, Math.min(mini ? 3 : 7, Math.round(it.edge.share / 13))) : 1;
       for (let k = 0; k < n; k++) {
-        const dot = svg('circle', { r: finite(it.edge.share) ? (mini ? 1.6 : 2.4) : 1.6, class: 'spark', fill: '#FFE7B8', opacity: finite(it.edge.share) ? .95 : .45 });
+        const dot = svg('circle', { r: finite(it.edge.share) ? (mini ? 1.6 : 2.4) : 1.6, class: 'spark', fill: SPARK_HEX[it.side], opacity: finite(it.edge.share) ? .95 : .45 });
         particleLayer.append(dot);
         state.particles.push({ dot, it, t: k / n, speed: (mini ? 0.12 : 0.085) * (finite(it.edge.share) ? 1 : 0.6), dir: it.side === 'up' ? 1 : -1 });
       }

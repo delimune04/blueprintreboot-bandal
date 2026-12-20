@@ -3,18 +3,18 @@ import { createChart, CandlestickSeries, HistogramSeries, LineSeries, AreaSeries
 import { h, clear, finite, price, num, pct, fmtDate, big, compactAxis, motionOK } from './util.js';
 import { api } from './api.js';
 
-export const UP = '#eb6263', DOWN = '#338ced';
-const MA = [{ n: 20, color: '#F3EBD3', label: '20일' }, { n: 60, color: '#A9B9FF', label: '60일' }, { n: 120, color: '#9887ef', label: '120일' }];
+export const UP = '#F04452', DOWN = '#3182F6'; // 한국식: 오르면 빨강, 내리면 파랑
+const MA = [{ n: 20, color: '#F2A600', label: '20일' }, { n: 60, color: '#00B894', label: '60일' }, { n: 120, color: '#8A7EC1', label: '120일' }];
 
 export function chartTheme(currency) {
   return {
     autoSize: true,
-    layout: { background: { type: ColorType.Solid, color: 'rgba(0,0,0,0)' }, textColor: 'rgba(244,241,232,.62)', fontFamily: '"Pretendard Variable", Pretendard, system-ui, sans-serif', fontSize: 12, attributionLogo: true,
-      panes: { separatorColor: 'rgba(255,255,255,.08)', separatorHoverColor: 'rgba(169,185,255,.25)' } },
-    grid: { vertLines: { color: 'rgba(255,255,255,.045)' }, horzLines: { color: 'rgba(255,255,255,.06)' } },
-    rightPriceScale: { borderColor: 'rgba(255,255,255,.12)', scaleMargins: { top: 0.08, bottom: 0.06 } },
-    timeScale: { borderColor: 'rgba(255,255,255,.12)', rightOffset: 4, minBarSpacing: 0.6, fixLeftEdge: false },
-    crosshair: { mode: CrosshairMode.Normal, vertLine: { color: 'rgba(243,235,211,.38)', labelBackgroundColor: '#2b3170' }, horzLine: { color: 'rgba(243,235,211,.28)', labelBackgroundColor: '#2b3170' } },
+    layout: { background: { type: ColorType.Solid, color: 'rgba(0,0,0,0)' }, textColor: '#6B6780', fontFamily: '"Pretendard Variable", Pretendard, system-ui, sans-serif', fontSize: 12, attributionLogo: true,
+      panes: { separatorColor: '#ECEAF2', separatorHoverColor: '#D6CFEE' } },
+    grid: { vertLines: { color: '#F3F2F8' }, horzLines: { color: '#EFEEF4' } },
+    rightPriceScale: { borderColor: '#E6E3EE', scaleMargins: { top: 0.08, bottom: 0.06 } },
+    timeScale: { borderColor: '#E6E3EE', rightOffset: 4, minBarSpacing: 0.6, fixLeftEdge: false },
+    crosshair: { mode: CrosshairMode.Normal, vertLine: { color: '#A19DB2', labelBackgroundColor: '#1D1B26' }, horzLine: { color: '#BDB9CB', labelBackgroundColor: '#1D1B26' } },
     // no global priceFormatter: it would override every series' own format (volume, margins)
     localization: { locale: 'ko-KR', dateFormat: 'yyyy.MM.dd' },
     handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
@@ -83,7 +83,7 @@ export function renderCandles(host, { symbol, name, chart: initial, currency }) 
     stepBar.hidden = !live; maBar.hidden = !live; // candle-only controls
     if (!live) {
       // collected closes only: draw a line, never fabricated candles
-      mainSeries = chart.addSeries(AreaSeries, { priceFormat: priceFormatFor(currency), lineColor: '#A9B9FF', topColor: 'rgba(169,185,255,.22)', bottomColor: 'rgba(169,185,255,0)', lineWidth: 2 });
+      mainSeries = chart.addSeries(AreaSeries, { priceFormat: priceFormatFor(currency), lineColor: '#6C5FA6', topColor: 'rgba(108,95,166,.16)', bottomColor: 'rgba(108,95,166,0)', lineWidth: 2 });
       mainSeries.setData(base.closes.map(c => ({ time: c.time, value: c.close })));
       status.textContent = `${base.reason || ''} 자료: ${base.source?.provider || ''} (수집 ${fmtDate(base.source?.retrievedAt)})`;
       candles = base.closes.map(c => ({ time: c.time, open: c.close, high: c.close, low: c.close, close: c.close }));
@@ -93,10 +93,10 @@ export function renderCandles(host, { symbol, name, chart: initial, currency }) 
     if (rangeKey === '10Y') { if (step === '1d') { step = '1wk'; syncStep(); } candles = step === '1mo' ? aggregate(src, '1mo') : src; }
     else if (rangeKey === '전체') { step = '1mo'; syncStep(); candles = src; }
     else candles = aggregate(src, step);
-    mainSeries = chart.addSeries(CandlestickSeries, { priceFormat: priceFormatFor(currency), upColor: UP, downColor: DOWN, borderVisible: false, wickUpColor: UP, wickDownColor: DOWN, priceLineColor: 'rgba(243,235,211,.5)' });
+    mainSeries = chart.addSeries(CandlestickSeries, { priceFormat: priceFormatFor(currency), upColor: UP, downColor: DOWN, borderVisible: false, wickUpColor: UP, wickDownColor: DOWN, priceLineColor: '#A19DB2' });
     mainSeries.setData(candles.map(({ volume, ...c }) => c));
     volSeries = chart.addSeries(HistogramSeries, { priceFormat: { type: 'custom', formatter: v => compactAxis(v) }, priceLineVisible: false, lastValueVisible: false }, 1);
-    volSeries.setData(candles.map(c => ({ time: c.time, value: c.volume || 0, color: c.close >= c.open ? 'rgba(235,98,99,.42)' : 'rgba(51,140,237,.42)' })));
+    volSeries.setData(candles.map(c => ({ time: c.time, value: c.volume || 0, color: c.close >= c.open ? 'rgba(240,68,82,.32)' : 'rgba(49,130,246,.32)' })));
     try { const panes = chart.panes(); panes[0].setStretchFactor(4); panes[1].setStretchFactor(1); } catch { /* older API */ }
     for (const m of MA) {
       if (!maOn.has(m.n) || candles.length < m.n + 2) continue;
@@ -105,7 +105,7 @@ export function renderCandles(host, { symbol, name, chart: initial, currency }) 
     }
     if (step === '1d' && rangeKey !== '10Y' && rangeKey !== '전체' && base.dividends?.length) {
       const times = new Set(candles.map(c => c.time));
-      const marks = base.dividends.filter(d => times.has(d.date)).map(d => ({ time: d.date, position: 'belowBar', color: '#A9B9FF', shape: 'circle', size: 0.6, text: '배당' }));
+      const marks = base.dividends.filter(d => times.has(d.date)).map(d => ({ time: d.date, position: 'belowBar', color: '#6C5FA6', shape: 'circle', size: 0.6, text: '배당' }));
       try { markersApi = createSeriesMarkers(mainSeries, marks); } catch { /* optional */ }
     }
     setLegend(null); applyRange(); wireCrosshair();

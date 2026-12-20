@@ -3,7 +3,7 @@ import { h, clear, finite, big, pct, ratio, num, price, countUp, infoTip, reveal
 import { scorecard } from './model.js';
 import { sourceLinks } from './ui.js';
 
-export const SERIES = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
+export const SERIES = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647']; // 밝은 바탕용 단계
 const GLOSSARY = {
   marketCap: ['시가총액', '회사 전체 몸값', '회사 전체의 지금 몸값이에요. 주가 × 주식 수.'],
   per: ['PER', '주가수익비율', '주가가 1년 이익의 몇 배인지예요. 낮으면 이익에 비해 싸다는 뜻이지만, 빨리 크는 회사는 보통 높게 거래돼요.'],

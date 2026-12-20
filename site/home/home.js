@@ -1,33 +1,44 @@
-// 달의 위상: 맨 위에서는 초승달, 내려갈수록 차올라 '소개'에서 반달로 멈춘다.
+// BANDAL 홈: 첫 화면 등장, 달이 반달로 차오르기, 스크롤로 카드가 나타나며 그림이 움직인다.
 (() => {
-  const lit = document.getElementById("litPath"), halo = document.getElementById("haloPath"), moon = document.getElementById("moon");
-  const about = document.getElementById("about");
-  const R = 100, START = 0.16, END = 0.5; // 밝은 면의 비율
+  const root = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function draw(k) {
-    const rx = Math.max(0, R * (1 - 2 * k));
-    const d = `M0 ${-R}A${R} ${R} 0 0 1 0 ${R}A${rx.toFixed(2)} ${R} 0 0 0 0 ${-R}Z`;
-    lit.setAttribute("d", d); halo.setAttribute("d", d);
-  }
-  let ticking = false;
-  function update() {
-    ticking = false;
-    const end = about ? about.offsetTop - innerHeight * 0.35 : document.documentElement.scrollHeight - innerHeight;
-    const t = Math.min(1, Math.max(0, scrollY / Math.max(1, end)));
-    draw(reduced ? END : START + (END - START) * (1 - Math.pow(1 - t, 2)));
-    // 글을 읽는 구간에서는 달빛을 낮춰 유리 위 글자가 잘 보이게
-    moon.style.opacity = String(1 - 0.32 * Math.min(1, scrollY / (innerHeight * 0.9)));
-  }
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  addEventListener("resize", update);
-  update();
 
-  // 유리 카드의 반사광이 포인터를 따라온다
-  for (const card of document.querySelectorAll(".card")) {
-    card.addEventListener("pointermove", (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      card.style.setProperty("--my", `${e.clientY - r.top}px`);
-    });
+  // 달: 초승달에서 반달까지 차오른다 (밝은 면 비율 k: 0 → 0.5)
+  const lit = document.getElementById("moonLit");
+  const R = 92;
+  const phase = (k) => {
+    const rx = Math.max(0.01, R * Math.abs(1 - 2 * k));
+    const sweep = k < 0.5 ? 0 : 1;
+    lit.setAttribute("d", `M0 ${-R}A${R} ${R} 0 0 1 0 ${R}A${rx.toFixed(2)} ${R} 0 0 ${sweep} 0 ${-R}Z`);
+  };
+  if (lit) {
+    if (reduced) phase(0.5);
+    else {
+      const t0 = performance.now(), dur = 1400, from = 0.08, to = 0.5;
+      phase(from);
+      const step = (now) => {
+        const t = Math.min(1, (now - t0 - 250) / dur);
+        if (t > 0) phase(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
   }
+
+  // 첫 화면 글자는 한 줄씩 올라온다
+  requestAnimationFrame(() => root.classList.add("ready"));
+
+  // 스크롤하면 상단 바에 바탕이 생긴다
+  const nav = document.getElementById("nav");
+  const onScroll = () => nav && nav.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // 카드는 화면에 들어올 때 한 번 나타나고, 그 안의 그림이 움직인다
+  const items = document.querySelectorAll(".reveal");
+  if (reduced || !("IntersectionObserver" in window)) { items.forEach((el) => el.classList.add("in")); return; }
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }, { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
+  items.forEach((el) => io.observe(el));
 })();
