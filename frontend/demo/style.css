@@ -37,8 +37,8 @@
   align-items: center;
   flex: none;
   padding-right: var(--space-4);
-  border-right: 1px solid #d3c5eb;
-  color: #654294;
+  border-right: 1px solid #ddd9e7;
+  color: #5e5397;
   font-weight: 700;
 }
 
